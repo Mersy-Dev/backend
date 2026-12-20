@@ -10,6 +10,11 @@ class Settings(BaseSettings):
     jwt_expire_minutes: int = 60
     cors_origins: str = "http://localhost:3000"
     max_submission_chars: int = 20000
+    contact_email: str = ""
+    source_cache_enabled: bool = True
+    semantic_scholar_api_key: str = ""
+    embedding_model_path: str = ""
+    embedding_batch_size: int = 32
 
 
 settings = Settings()

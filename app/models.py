@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime, timezone
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String, Text
+from sqlalchemy import Boolean, DateTime, Float, ForeignKey, Integer, JSON, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .db import Base
@@ -56,3 +56,29 @@ class Claim(Base):
     status: Mapped[str] = mapped_column(String(20), default="extracted")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
     session: Mapped[VerificationSession] = relationship(back_populates="claims")
+    evidence_sources: Mapped[list["EvidenceSource"]] = relationship(
+        back_populates="claim", cascade="all, delete-orphan"
+    )
+
+
+class EvidenceSource(Base):
+    __tablename__ = "evidence_sources"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    claim_id: Mapped[str] = mapped_column(
+        ForeignKey("claims.id", ondelete="CASCADE"), index=True
+    )
+    source_api: Mapped[str] = mapped_column(String(32))
+    external_id: Mapped[str] = mapped_column(String(500))
+    title: Mapped[str] = mapped_column(String(500))
+    authors: Mapped[list[str]] = mapped_column(JSON, default=list)
+    institution: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    venue: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    year: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    doi: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    url: Mapped[str | None] = mapped_column(String(2048), nullable=True)
+    passage_text: Mapped[str | None] = mapped_column(Text, nullable=True)
+    relevance_score: Mapped[float | None] = mapped_column(Float, nullable=True)
+    credibility_score: Mapped[float | None] = mapped_column(Float, nullable=True)
+    credibility_reason: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    retrieved_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    claim: Mapped[Claim] = relationship(back_populates="evidence_sources")

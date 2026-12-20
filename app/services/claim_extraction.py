@@ -43,6 +43,8 @@ _SUBJECTIVE_WORDS = {
     "wonderful",
     "worst",
 }
+_FIRST_PERSON_WORDS = {"i", "we", "my", "our", "me", "us"}
+_EMBEDDED_CLAUSE_DEPS = {"ccomp", "xcomp", "advcl", "relcl", "acl", "csubj"}
 _OPINION_PHRASES = (
     re.compile(r"\bi think\b", re.IGNORECASE),
     re.compile(r"\bin my opinion\b", re.IGNORECASE),
@@ -51,7 +53,15 @@ _OPINION_PHRASES = (
 )
 _META_OR_GREETING = re.compile(
     r"^(?:hi|hello|hey|greetings)\b|"
-    r"^(?:here is|here are|sure|certainly|of course|let me|below is)\b",
+    r"^(?:here is|here are|sure|certainly|of course|let me)\b",
+    re.IGNORECASE,
+)
+_META_TEXT = re.compile(
+    r"^(?:before\s+proceeding\b|"
+    r"in\s+this\s+(?:section|paper|essay|article)\b|"
+    r"below\s+(?:is|are)\b|"
+    r"let(?:'s|\u2019s)\b|let\s+us\b|"
+    r"next\s*,|as\s+mentioned\s+above\b)",
     re.IGNORECASE,
 )
 _INJECTION_PATTERNS = (
@@ -98,18 +108,38 @@ def _log_injection_categories(sentence: str) -> None:
             logger.warning("Suspected prompt injection: category=%s", category)
 
 
+def _direct_subjects(root: Token) -> list[Token]:
+    return [
+        child
+        for child in root.children
+        if child.dep_ in {"nsubj", "nsubjpass"}
+    ]
+
+
+def _has_first_person_subject(sentence: Span) -> bool:
+    return any(
+        token.lower_ in _FIRST_PERSON_WORDS
+        for subject in _direct_subjects(sentence.root)
+        for token in subject.subtree
+    )
+
+
 def _skip_reason(sentence: Span) -> str | None:
     text = sentence.text.strip()
     lowered = text.casefold()
 
-    if _META_OR_GREETING.search(text):
-        return "other"
     if text.endswith("?"):
         return "question"
     if any(phrase.search(text) for phrase in _OPINION_PHRASES) or any(
         token.lemma_.casefold() in _SUBJECTIVE_WORDS for token in sentence
     ):
         return "opinion"
+    if _has_first_person_subject(sentence):
+        return "first_person"
+    if _META_OR_GREETING.search(text):
+        return "other"
+    if _META_TEXT.search(text):
+        return "meta"
 
     root = sentence.root
     has_subject = any(
@@ -143,13 +173,36 @@ def _subject_tokens(root: Token) -> list[Token]:
 
 def _is_complete_clause(tokens: list[Token]) -> bool:
     return (
-        len([token for token in tokens if not token.is_punct]) >= 4
+        len([token for token in tokens if not token.is_punct]) >= 3
         and any(token.pos_ in {"VERB", "AUX"} for token in tokens)
     )
 
 
+def _shares_root_subject(root: Token, conjunct: Token) -> bool:
+    root_subjects = _direct_subjects(root)
+    if not root_subjects:
+        return False
+    conjunct_subjects = _direct_subjects(conjunct)
+    return not conjunct_subjects or conjunct_subjects == root_subjects
+
+
+def _has_embedded_clause(sentence: Span) -> bool:
+    return any(token.dep_ in _EMBEDDED_CLAUSE_DEPS for token in sentence)
+
+
+def _append_sentence_punctuation(pieces: list[str], sentence: Span) -> list[str]:
+    if pieces and sentence[-1].text in {".", "!", "?"}:
+        if pieces[-1][-1:] not in {".", "!", "?"}:
+            pieces[-1] = f"{pieces[-1]}{sentence[-1].text}"
+    return pieces
+
+
 def _split_compound(sentence: Span) -> list[str]:
     root = sentence.root
+    shared_subject = _subject_tokens(root)
+    if not shared_subject or _has_embedded_clause(sentence):
+        return [sentence.text.strip()]
+
     conjuncts = sorted(
         (
             token
@@ -162,28 +215,34 @@ def _split_compound(sentence: Span) -> list[str]:
         return [sentence.text.strip()]
 
     first_conjunct = conjuncts[0]
+    if any(not _shares_root_subject(root, conjunct) for conjunct in conjuncts):
+        return [sentence.text.strip()]
+
     conjunctions = [
         child
-        for child in root.children
-        if child.dep_ == "cc" and child.i < first_conjunct.i
+        for child in sentence
+        if child.dep_ == "cc"
+        and root.i < child.i < first_conjunct.i
+        and (
+            child.head == root
+            or (
+                child.head in root.children
+                and child.head.dep_ in {"dobj", "obj"}
+            )
+        )
     ]
-    first_end = min((token.i for token in conjunctions), default=first_conjunct.i)
+    if len(conjunctions) != 1:
+        return [sentence.text.strip()]
+    first_end = conjunctions[0].i
     first_tokens = list(sentence.doc[sentence.start:first_end])
     pieces = [sentence.doc[sentence.start:first_end].text.strip(" ,;")]
     if not _is_complete_clause(first_tokens):
         return [sentence.text.strip()]
 
-    shared_subject = _subject_tokens(root)
     for conjunct in conjuncts:
         clause_tokens = sorted(conjunct.subtree, key=lambda token: token.i)
-        own_subject = [
-            child
-            for child in conjunct.children
-            if child.dep_ in {"nsubj", "nsubjpass", "csubj"}
-        ]
+        own_subject = _direct_subjects(conjunct)
         if not own_subject:
-            if not shared_subject:
-                return [sentence.text.strip()]
             clause_text = " ".join(
                 [
                     sentence.doc[shared_subject[0].i : shared_subject[-1].i + 1].text,
@@ -197,10 +256,7 @@ def _split_compound(sentence: Span) -> list[str]:
             return [sentence.text.strip()]
         pieces.append(clause_text.strip(" ,;"))
 
-    if sentence[-1].is_punct and sentence[-1].text in {".", "!", "?"}:
-        pieces[-1] = f"{pieces[-1]}{sentence[-1].text}"
-
-    return pieces
+    return _append_sentence_punctuation(pieces, sentence)
 
 
 def _has_checkworthy_signal(sentence: Span) -> bool:

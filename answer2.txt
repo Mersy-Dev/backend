@@ -1,0 +1,1 @@
+For the Crossref and OpenAlex APIs, I will use a placeholder email address in the .env file for now. Finally, I will check my network connection to Hugging Face using the nslookup huggingface.co command to confirm that the required embedding model can be downloaded successfully.

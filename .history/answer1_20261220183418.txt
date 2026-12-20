@@ -1,0 +1,1 @@
+Before proceeding to Phase 4, I will carry out the necessary checks and preparations. I will test the extraction system using 3–5 real AI-generated answers to evaluate its accuracy and identify any errors. I agree to continue using SQLite as the final database without introducing a separate vector database, since it is sufficient for the current project requirements.

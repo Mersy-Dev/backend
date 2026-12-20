@@ -1,4 +1,5 @@
 from datetime import datetime
+from typing import Literal
 
 from pydantic import BaseModel, EmailStr, Field, field_validator
 
@@ -66,4 +67,24 @@ class ClaimOut(BaseModel):
     skip_reason: str | None
     status: str
     created_at: datetime
+    model_config = {"from_attributes": True}
+
+
+class EvidenceSourceOut(BaseModel):
+    id: str
+    claim_id: str
+    source_api: Literal["crossref", "openalex", "semantic_scholar", "europe_pmc"]
+    external_id: str
+    title: str
+    authors: list[str]
+    institution: str | None
+    venue: str | None
+    year: int | None
+    doi: str | None
+    url: str | None
+    passage_text: str | None
+    relevance_score: float | None
+    credibility_score: float | None
+    credibility_reason: str | None
+    retrieved_at: datetime
     model_config = {"from_attributes": True}

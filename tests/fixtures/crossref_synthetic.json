@@ -1,0 +1,31 @@
+{
+  "_fixture_note": "Synthetic test data; not a real Crossref record.",
+  "message": {
+    "items": [
+      {
+        "DOI": "10.0000/synthetic-crossref-1",
+        "title": ["Synthetic Study of Academic Sources"],
+        "author": [
+          {"given": "Casey", "family": "Example"},
+          {"name": "Synthetic Research Group"}
+        ],
+        "publisher": "Synthetic Example Press",
+        "container-title": ["Synthetic Journal"],
+        "published": {"date-parts": [[2021, 4, 2]]},
+        "URL": "https://example.invalid/crossref/1",
+        "abstract": "<jats:abstract><jats:p>A synthetic abstract for parser tests.</jats:p></jats:abstract>",
+        "is-referenced-by-count": 7,
+        "type": "journal-article",
+        "update-to": []
+      },
+      {
+        "title": ["Synthetic record without DOI"],
+        "URL": "https://example.invalid/crossref/2",
+        "author": [],
+        "published": {"date-parts": [["not-a-year"]]}
+      },
+      {"DOI": "10.0000/missing-title", "title": []},
+      "malformed item"
+    ]
+  }
+}
