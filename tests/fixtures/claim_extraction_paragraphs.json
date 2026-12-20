@@ -1,0 +1,42 @@
+[
+  {
+    "name": "greenhouse gases",
+    "text": "Carbon dioxide traps outgoing infrared radiation. Atmospheric carbon dioxide reached 420 parts per million in 2023.",
+    "expected_checkworthy_count": 2
+  },
+  {
+    "name": "printing history",
+    "text": "Johannes Gutenberg developed movable-type printing in Europe during the fifteenth century. The printing press increased the speed of book production.",
+    "expected_checkworthy_count": 2
+  },
+  {
+    "name": "pandemic history",
+    "text": "The World Health Organization declared COVID-19 a pandemic in March 2020. SARS-CoV-2 spreads primarily through respiratory particles.",
+    "expected_checkworthy_count": 2
+  },
+  {
+    "name": "Nigerian independence",
+    "text": "Nigeria gained independence from Britain in 1960. The National Universities Commission was established in 1962.",
+    "expected_checkworthy_count": 2
+  },
+  {
+    "name": "open access",
+    "text": "The Budapest Open Access Initiative was launched in 2002. It described open access as free online availability of research literature.",
+    "expected_checkworthy_count": 2
+  },
+  {
+    "name": "deep learning award",
+    "text": "Geoffrey Hinton, Yann LeCun, and Yoshua Bengio received the 2018 Turing Award for their contributions to deep learning. The award is presented by the ACM.",
+    "expected_checkworthy_count": 2
+  },
+  {
+    "name": "DNA structure",
+    "text": "Watson and Crick proposed a double-helix model of DNA in 1953. Rosalind Franklin's X-ray diffraction images contributed to understanding DNA's structure.",
+    "expected_checkworthy_count": 2
+  },
+  {
+    "name": "World Bank",
+    "text": "The World Bank was founded in 1944. Its headquarters are located in Washington, D.C. The institution provides loans and grants to low- and middle-income countries.",
+    "expected_checkworthy_count": 3
+  }
+]

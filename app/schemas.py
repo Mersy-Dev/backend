@@ -53,3 +53,17 @@ class SessionOut(BaseModel):
 
 class SessionDetailOut(SessionOut):
     original_text: str
+
+
+class ClaimOut(BaseModel):
+    id: str
+    session_id: str
+    claim_text: str
+    source_sentence: str
+    context_sentence: str | None
+    position: int
+    is_checkworthy: bool
+    skip_reason: str | None
+    status: str
+    created_at: datetime
+    model_config = {"from_attributes": True}

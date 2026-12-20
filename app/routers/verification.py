@@ -1,13 +1,14 @@
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ..db import get_db
 from ..deps import current_user
 from ..limiter import limiter
-from ..models import User, VerificationSession
-from ..schemas import SessionDetailOut, SessionOut, SubmissionIn
+from ..models import Claim, User, VerificationSession
+from ..schemas import ClaimOut, SessionDetailOut, SessionOut, SubmissionIn
 from ..security import sanitise_submission
+from ..services.pipeline import process_session
 
 router = APIRouter(prefix="/api/verification", tags=["verification"])
 
@@ -22,20 +23,41 @@ def _owned_session(db: Session, session_id: str, user: User) -> VerificationSess
 
 @router.post("/submit", response_model=SessionOut, status_code=201)
 @limiter.limit("20/hour")
-def submit(request: Request, body: SubmissionIn, user: User = Depends(current_user), db: Session = Depends(get_db)):
+def submit(
+    request: Request,
+    body: SubmissionIn,
+    background_tasks: BackgroundTasks,
+    user: User = Depends(current_user),
+    db: Session = Depends(get_db),
+):
     text = sanitise_submission(body.text)
     if len(text) < 20:
         raise HTTPException(422, "Submission is too short after cleaning")
     s = VerificationSession(user_id=user.id, title=body.title, subject=body.subject, original_text=text)
     db.add(s)
     db.commit()
-    # Phase 3 will enqueue claim extraction here.
+    background_tasks.add_task(process_session, s.id)
     return s
 
 
 @router.get("/history", response_model=list[SessionOut])
 def history(user: User = Depends(current_user), db: Session = Depends(get_db)):
     q = select(VerificationSession).where(VerificationSession.user_id == user.id).order_by(VerificationSession.created_at.desc())
+    return db.scalars(q).all()
+
+
+@router.get("/{session_id}/claims", response_model=list[ClaimOut])
+def session_claims(
+    session_id: str,
+    user: User = Depends(current_user),
+    db: Session = Depends(get_db),
+):
+    _owned_session(db, session_id, user)
+    q = (
+        select(Claim)
+        .where(Claim.session_id == session_id)
+        .order_by(Claim.position.asc())
+    )
     return db.scalars(q).all()
 
 

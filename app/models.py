@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime, timezone
 
-from sqlalchemy import DateTime, ForeignKey, String, Text
+from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .db import Base
@@ -36,3 +36,23 @@ class VerificationSession(Base):
     status: Mapped[str] = mapped_column(String(20), default="pending")  # pending|processing|completed|failed
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
     user: Mapped[User] = relationship(back_populates="sessions")
+    claims: Mapped[list["Claim"]] = relationship(
+        back_populates="session", cascade="all, delete-orphan"
+    )
+
+
+class Claim(Base):
+    __tablename__ = "claims"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    session_id: Mapped[str] = mapped_column(
+        ForeignKey("verification_sessions.id", ondelete="CASCADE"), index=True
+    )
+    claim_text: Mapped[str] = mapped_column(Text)
+    source_sentence: Mapped[str] = mapped_column(Text)
+    context_sentence: Mapped[str | None] = mapped_column(Text, nullable=True)
+    position: Mapped[int] = mapped_column(Integer)
+    is_checkworthy: Mapped[bool] = mapped_column(Boolean)
+    skip_reason: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    status: Mapped[str] = mapped_column(String(20), default="extracted")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    session: Mapped[VerificationSession] = relationship(back_populates="claims")
