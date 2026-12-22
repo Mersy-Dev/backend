@@ -28,11 +28,28 @@ _CITATION_PATTERNS = (
     _NUMBERED_CITATION,
 )
 _FILLER_WORDS = {"also", "certain", "significant", "various"}
-_ENTITY_LABELS = {"PERSON", "ORG", "GPE", "EVENT", "WORK_OF_ART", "LAW", "DATE"}
+_ENTITY_LABELS = {"PERSON", "ORG", "GPE", "WORK_OF_ART", "LAW"}
 _MODIFIER_DEPS = {"amod", "compound"}
 _MAX_KEYWORD_TOKENS = 10
 _MAX_KEYWORD_LENGTH = 120
 _MAX_NATURAL_LENGTH = 200
+_QUOTE_CHARACTERS = '"“”„‟'
+_GENERIC_NOUNS = {
+    "conference",
+    "workshop",
+    "symposium",
+    "summit",
+    "meeting",
+    "project",
+    "programme",
+    "program",
+    "study",
+    "paper",
+    "report",
+    "event",
+    "initiative",
+    "department",
+}
 
 
 class CitationHint(TypedDict):
@@ -44,6 +61,7 @@ class CitationHint(TypedDict):
 @dataclass(frozen=True)
 class QuerySet:
     keyword_query: str
+    generic_query: str
     natural_query: str
     citation_hints: list[CitationHint]
 
@@ -117,6 +135,14 @@ def _truncate_natural_query(text: str) -> str:
     return f"{text[:boundary].rstrip(' ,;:')}..."
 
 
+def _is_take_place_object(token: Token) -> bool:
+    return (
+        token.lower_ == "place"
+        and token.dep_ in {"dobj", "obj"}
+        and token.head.lemma_ == "take"
+    )
+
+
 def _keyword_candidates(doc: Doc) -> list[tuple[int, int, str]]:
     candidates: list[tuple[int, int, str]] = []
     for entity in doc.ents:
@@ -163,7 +189,8 @@ def _keyword_candidates(doc: Doc) -> list[tuple[int, int, str]]:
         phrase_tokens = [
             token
             for token in chunk
-            if token == head or _is_head_modifier(token, head)
+            if (token == head or _is_head_modifier(token, head))
+            and not _is_take_place_object(token)
         ]
         phrase_words = [
             token.text
@@ -188,14 +215,27 @@ def _is_head_modifier(token: Token, head: Token) -> bool:
     return True
 
 
-def _keyword_query(doc: Doc) -> str:
+def _keyword_query(
+    doc: Doc,
+    *,
+    include_generic_nouns: bool,
+    quote_phrases: bool,
+) -> str:
     terms: list[str] = []
     seen_terms: set[str] = set()
     seen_words: set[str] = set()
     token_count = 0
 
     for _position, _priority, raw_term in _keyword_candidates(doc):
-        term = re.sub(r"\s+", " ", raw_term).strip(" \t\r\n.,;:()[]{}\"'")
+        unquoted_term = "".join(
+            character for character in raw_term if character not in _QUOTE_CHARACTERS
+        )
+        words = re.findall(r"[^\W_]+(?:['’\-][^\W_]+)*", unquoted_term, flags=re.UNICODE)
+        if not include_generic_nouns:
+            words = [
+                word for word in words if word.casefold() not in _GENERIC_NOUNS
+            ]
+        term = re.sub(r"\s+", " ", " ".join(words)).strip()
         if not term:
             continue
         term_words = {
@@ -210,14 +250,20 @@ def _keyword_query(doc: Doc) -> str:
             or len(term) > _MAX_KEYWORD_LENGTH
         ):
             continue
-        candidate = " ".join((*terms, term))
+        contains_generic_noun = bool(term_words & _GENERIC_NOUNS)
+        query_term = (
+            f'"{term}"'
+            if quote_phrases and " " in term and not contains_generic_noun
+            else term
+        )
+        candidate = " ".join((*terms, query_term))
         if len(candidate) > _MAX_KEYWORD_LENGTH:
             continue
         term_token_count = len(term.split())
         if token_count + term_token_count > _MAX_KEYWORD_TOKENS:
             continue
 
-        terms.append(term)
+        terms.append(query_term)
         seen_terms.add(normalized)
         seen_words.update(term_words)
         token_count += term_token_count
@@ -228,17 +274,33 @@ def build_queries(claim_text: str) -> QuerySet:
     """Build claim-only source queries and citation hints without external I/O."""
     clean_text = _clean_claim_text(claim_text)
     query_text, citation_hints = _remove_citations(clean_text)
-    natural_query = _truncate_natural_query(query_text)
+    natural_query = _truncate_natural_query(
+        "".join(
+            character
+            for character in query_text
+            if character not in _QUOTE_CHARACTERS
+        )
+    )
     if not query_text:
         return QuerySet(
             keyword_query="",
+            generic_query="",
             natural_query="",
             citation_hints=citation_hints,
         )
 
     doc = _load_nlp()(query_text)
     return QuerySet(
-        keyword_query=_keyword_query(doc),
+        keyword_query=_keyword_query(
+            doc,
+            include_generic_nouns=False,
+            quote_phrases=True,
+        ),
+        generic_query=_keyword_query(
+            doc,
+            include_generic_nouns=True,
+            quote_phrases=False,
+        ),
         natural_query=natural_query,
         citation_hints=citation_hints,
     )

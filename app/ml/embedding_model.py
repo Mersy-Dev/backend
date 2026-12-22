@@ -12,6 +12,8 @@ from ..config import settings
 MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
 MODEL_REVISION = "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
 _MODEL_LOCK = threading.Lock()
+_ENCODE_LOCK = threading.Lock()
+_WARMUP_LOCK = threading.Lock()
 _model: Any | None = None
 
 
@@ -24,18 +26,21 @@ def _load_model() -> Any:
 
     local_path = settings.embedding_model_path.strip()
     if local_path:
-        return SentenceTransformer(
+        model = SentenceTransformer(
             local_path,
             trust_remote_code=False,
             device="cpu",
             local_files_only=True,
         )
-    return SentenceTransformer(
-        MODEL_NAME,
-        revision=MODEL_REVISION,
-        trust_remote_code=False,
-        device="cpu",
-    )
+    else:
+        model = SentenceTransformer(
+            MODEL_NAME,
+            revision=MODEL_REVISION,
+            trust_remote_code=False,
+            device="cpu",
+        )
+    model.max_seq_length = 128
+    return model
 
 
 def _get_model() -> Any:
@@ -75,22 +80,19 @@ def embed(texts: list[str]) -> np.ndarray:
 
     try:
         model = _get_model()
-        batches: list[np.ndarray] = []
-        for start in range(0, len(clean_texts), batch_size):
-            batch = clean_texts[start : start + batch_size]
+        with _ENCODE_LOCK:
             encoded = model.encode(
-                batch,
-                batch_size=len(batch),
+                clean_texts,
+                batch_size=batch_size,
                 convert_to_numpy=True,
                 normalize_embeddings=True,
                 show_progress_bar=False,
             )
-            vectors = np.asarray(encoded, dtype=np.float32)
-            if vectors.ndim != 2 or vectors.shape[0] != len(batch):
-                raise ValueError("The embedding model returned an invalid shape")
-            batches.append(vectors)
+        vectors = np.asarray(encoded, dtype=np.float32)
+        if vectors.ndim != 2 or vectors.shape[0] != len(clean_texts):
+            raise ValueError("The embedding model returned an invalid shape")
 
-        result = np.array(np.concatenate(batches, axis=0), dtype=np.float32, copy=True)
+        result = np.array(vectors, dtype=np.float32, copy=True)
         norms = np.linalg.norm(result, axis=1, keepdims=True)
         np.divide(result, norms, out=result, where=norms > 0)
         return result
@@ -100,3 +102,9 @@ def embed(texts: list[str]) -> np.ndarray:
         raise EmbeddingUnavailableError(
             "The embedding model is unavailable."
         ) from None
+
+
+def warm_up_embedding_model() -> None:
+    with _WARMUP_LOCK:
+        if _model is None:
+            embed(["VerifAI embedding warm-up"])

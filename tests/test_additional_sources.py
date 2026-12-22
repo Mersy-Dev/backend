@@ -203,9 +203,14 @@ def test_new_source_clients_retry_429_then_succeed(
     install_transport(handler)
     monkeypatch.setattr(base.time, "sleep", delays.append)
 
-    assert client_module.search("synthetic retry") == []
-    assert len(attempts) == 2
-    assert delays == [0.0]
+    if client_module is semantic_scholar:
+        assert client_module.search("synthetic retry") == []
+        assert len(attempts) == 2
+        assert delays == [0.0]
+    else:
+        assert client_module.search("synthetic retry") == []
+        assert len(attempts) == 2
+        assert delays == [0.0]
 
 
 @pytest.mark.parametrize(
@@ -232,8 +237,12 @@ def test_new_source_clients_raise_after_exhausting_429_retries(
         client_module.search("synthetic rate limit")
 
     assert error.value.status_code == 429
-    assert len(attempts) == 3
-    assert delays == [0.25, 0.5]
+    if client_module is semantic_scholar:
+        assert len(attempts) == 2
+        assert delays == [0.25]
+    else:
+        assert len(attempts) == 3
+        assert delays == [0.25, 0.5]
 
 
 @pytest.mark.parametrize(
@@ -260,8 +269,12 @@ def test_new_source_clients_stop_after_two_server_retries(
         client_module.search("synthetic server error")
 
     assert error.value.status_code == 500
-    assert len(attempts) == 3
-    assert delays == [0.25, 0.5]
+    if client_module is semantic_scholar:
+        assert len(attempts) == 1
+        assert delays == []
+    else:
+        assert len(attempts) == 3
+        assert delays == [0.25, 0.5]
 
 
 @pytest.mark.parametrize("client_module", [semantic_scholar, europe_pmc])
@@ -279,7 +292,7 @@ def test_new_source_clients_convert_timeout_to_source_error(
 
     with pytest.raises(SourceUnavailableError, match="network request failed"):
         client_module.search("synthetic timeout")
-    assert len(attempts) == 3
+    assert len(attempts) == (1 if client_module is semantic_scholar else 3)
 
 
 @pytest.mark.parametrize("client_module", [semantic_scholar, europe_pmc])

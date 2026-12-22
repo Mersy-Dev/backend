@@ -1,0 +1,30 @@
+[
+  {
+    "claim": "Artificial intelligence became an academic field in 1956 during the Dartmouth Conference.",
+    "relevant_dois": [
+      "10.22989/jsts.2023.23.3.2",
+      "10.1109/mahc.2010.44"
+    ],
+    "notes": "Relevant DOIs reported from the earlier live smoke check."
+  },
+  {
+    "claim": "Alan Turing introduced the term Artificial Intelligence.",
+    "relevant_dois": [],
+    "notes": "TO LABEL BY HAND"
+  },
+  {
+    "claim": "Indigenous languages like Yoruba, which are spoken by more than 40 million people in the southwestern part of Nigeria, are hardly supported with these systems.",
+    "relevant_dois": [],
+    "notes": "TO LABEL BY HAND"
+  },
+  {
+    "claim": "Malaria awareness campaigns in Nigeria are more effective when delivered in local languages.",
+    "relevant_dois": [],
+    "notes": "TO LABEL BY HAND"
+  },
+  {
+    "claim": "Most digital health information portals are monolingual and available only in English.",
+    "relevant_dois": [],
+    "notes": "TO LABEL BY HAND"
+  }
+]

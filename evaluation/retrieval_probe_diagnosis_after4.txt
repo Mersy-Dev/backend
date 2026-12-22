@@ -1,0 +1,153 @@
+MANUAL RETRIEVAL DIAGNOSIS - real external APIs; not an accuracy result.
+
+CLAIM #1
+Source query results (query text omitted):
+  crossref/keyword: results=10; labelled_DOI=none; cache=miss; seconds=11.108
+  crossref/generic: results=10; labelled_DOI=10.1109/mahc.2010.44; cache=miss; seconds=20.167
+  crossref/natural: results=0; labelled_DOI=none; cache=miss; seconds=3.141
+  openalex/keyword: results=10; labelled_DOI=none; cache=miss; seconds=2.515
+  openalex/generic: results=10; labelled_DOI=none; cache=miss; seconds=2.871
+  openalex/natural: results=10; labelled_DOI=none; cache=miss; seconds=1.963
+  openalex/semantic: results=10; labelled_DOI=10.1109/mahc.2010.44; cache=miss; seconds=3.178
+  semantic_scholar/keyword: results=0; labelled_DOI=none; cache=miss; seconds=4.372
+Raw returned titles for Dartmouth claim (first 10 per source):
+  crossref:
+    Dartmouth Winter Carnival, Feb. 6-7
+    "We Propose That a 2-Month, 10-Man Study of Artificial Intelligence Be Carried Out During the Summer of 1956 at Dartmouth College” - A (Different Kind of) History of AI
+    Dartmouth Medical School
+    11Chapter 1 “We propose that a 2-month, 10-man study of artificial intelligence be carried out during the summer of 1956 at Dartmouth College” – A (different kind of) history of AI
+    Dartmouth Medical School
+    Philosophies of Artificial Intelligence
+    Academic Integrity and Artificial Intelligence
+    New improvement of "dynamic repulsive potential factor" on artificial potential field path planning algorithm
+    Artificial Intelligence in Academic Research
+    ARTIFICIAL INTELLIGENCE FOR SERVICE DELIVERY IN ACADEMIC AND RESEARCH LIBRARIES
+  openalex:
+    Rise of Artificial Intelligence in Business and Industry
+    Artificial Intelligence (AI) or Intelligence Augmentation (IA): What Is the Future?
+    Industry 4.0 in Finance: The Impact of Artificial Intelligence (AI) on Digital Financial Inclusion
+    Artificial intelligence in the water domain: Opportunities for responsible use
+    Leadership in the age of artificial intelligence
+    Entrepreneurship and artificial intelligence: a bibliometric analysis
+    Artificial intelligence in international business
+    Robotics and Automation with Artificial Intelligence: Improving Efficiency and Quality
+    Emotions and Artificial Intelligence
+    PHILOSOPHY OF ARTIFICIAL INTELLIGENCE
+  openalex_semantic:
+    Cybernetics, Automata Studies, and the Dartmouth Conference on Artificial Intelligence
+    History of Artificial Intelligence
+    The Turbulent Past and Uncertain Future of AI: Is there a way out of AI's boom-and-bust cycle?
+    Introduction
+    Zur Geschichte der Künstlichen Intelligenz in der Bundesrepublik Deutschland
+    The Birth of Artificial Intelligence: First Conference on Artificial Intelligence in Paris in 1951?
+    Zeitleiste der Künstlichen Intelligenz
+    History of Artificial Intelligence
+    Vom Turing-Test zum General Problem Solver. Die Pionierjahre der künstlichen Intelligenz
+    AI in learning, teaching and research
+  semantic_scholar:
+  europe_pmc:
+  DOI 10.22989/jsts.2023.23.3.2: returned by none
+    merged=False; abstract_present=False; passages_extracted=0; title_only_passages=0
+    removed_by_prefilter=not applicable
+    stage=never returned by any source
+  DOI 10.1109/mahc.2010.44: returned by openalex/semantic, crossref/generic
+    merged=True; abstract_present=True; passages_extracted=2; title_only_passages=0
+    best_passage_relevance=0.6773; pre_cut_work_rank=6; passage_disposition=ranked
+    removed_by_prefilter=False
+    stage=outranked
+Stage timings (seconds):
+  query_building=1.139
+  source_search_sum=49.316 (parallel calls overlap; see per-query timings above)
+  enrichment=0.219
+  passages_embedded=179 before prefilter; 44 after prefilter
+  passage_extraction=2.179
+  embedding=cold first call=14.548s; ranking_excluding_embedding=0.775
+  total=40.503
+  openalex_cost_usd=0.004000
+  semantic_scholar_snippet_works=0; with_DOI=0
+
+CLAIM #2
+Source query results (query text omitted):
+  crossref/keyword: results=10; labelled_DOI=none; cache=miss; seconds=9.541
+  crossref/generic: results=10; labelled_DOI=none; cache=miss; seconds=7.014
+  crossref/natural: results=10; labelled_DOI=none; cache=miss; seconds=6.778
+  openalex/keyword: results=10; labelled_DOI=none; cache=miss; seconds=2.259
+  openalex/generic: results=10; labelled_DOI=none; cache=miss; seconds=2.273
+  openalex/natural: results=10; labelled_DOI=none; cache=miss; seconds=1.858
+  openalex/semantic: results=10; labelled_DOI=none; cache=miss; seconds=2.099
+  semantic_scholar/keyword: results=0; labelled_DOI=none; cache=miss; seconds=4.193
+Stage timings (seconds):
+  query_building=0.008
+  source_search_sum=36.016 (parallel calls overlap; see per-query timings above)
+  enrichment=0.029
+  passages_embedded=180 before prefilter; 46 after prefilter
+  passage_extraction=1.557
+  embedding=warm call=1.246s; ranking_excluding_embedding=0.468
+  total=15.415
+  openalex_cost_usd=0.004000
+  semantic_scholar_snippet_works=0; with_DOI=0
+
+CLAIM #3
+Source query results (query text omitted):
+  crossref/keyword: results=10; labelled_DOI=none; cache=miss; seconds=16.635
+  crossref/generic: results=10; labelled_DOI=none; cache=miss; seconds=11.149
+  crossref/natural: results=0; labelled_DOI=none; cache=miss; seconds=3.231
+  openalex/keyword: results=10; labelled_DOI=none; cache=miss; seconds=1.913
+  openalex/generic: results=10; labelled_DOI=none; cache=miss; seconds=1.969
+  openalex/natural: results=10; labelled_DOI=none; cache=miss; seconds=1.482
+  openalex/semantic: results=10; labelled_DOI=none; cache=miss; seconds=2.244
+  semantic_scholar/keyword: results=0; labelled_DOI=none; cache=miss; seconds=3.767
+Stage timings (seconds):
+  query_building=0.010
+  source_search_sum=42.391 (parallel calls overlap; see per-query timings above)
+  enrichment=0.033
+  passages_embedded=256 before prefilter; 46 after prefilter
+  passage_extraction=1.930
+  embedding=warm call=1.571s; ranking_excluding_embedding=0.487
+  total=22.934
+  openalex_cost_usd=0.004000
+  semantic_scholar_snippet_works=0; with_DOI=0
+
+CLAIM #4
+Source query results (query text omitted):
+  crossref/keyword: results=10; labelled_DOI=none; cache=miss; seconds=8.019
+  crossref/generic: results=10; labelled_DOI=none; cache=miss; seconds=6.099
+  crossref/natural: results=10; labelled_DOI=none; cache=miss; seconds=18.449
+  openalex/keyword: results=7; labelled_DOI=none; cache=miss; seconds=2.427
+  openalex/generic: results=10; labelled_DOI=none; cache=miss; seconds=2.214
+  openalex/natural: results=10; labelled_DOI=none; cache=miss; seconds=1.601
+  openalex/semantic: results=10; labelled_DOI=none; cache=miss; seconds=2.508
+  semantic_scholar/keyword: results=0; labelled_DOI=none; cache=miss; seconds=5.622
+  europe_pmc/keyword: results=0; labelled_DOI=none; cache=miss; seconds=1.505
+Stage timings (seconds):
+  query_building=0.008
+  source_search_sum=48.444 (parallel calls overlap; see per-query timings above)
+  enrichment=0.027
+  passages_embedded=285 before prefilter; 50 after prefilter
+  passage_extraction=2.880
+  embedding=warm call=2.052s; ranking_excluding_embedding=0.684
+  total=29.087
+  openalex_cost_usd=0.004000
+  semantic_scholar_snippet_works=0; with_DOI=0
+
+CLAIM #5
+Source query results (query text omitted):
+  crossref/keyword: results=10; labelled_DOI=none; cache=miss; seconds=10.108
+  crossref/generic: results=10; labelled_DOI=none; cache=miss; seconds=19.497
+  crossref/natural: results=10; labelled_DOI=none; cache=miss; seconds=8.322
+  openalex/keyword: results=1; labelled_DOI=none; cache=miss; seconds=1.957
+  openalex/generic: results=10; labelled_DOI=none; cache=miss; seconds=2.436
+  openalex/natural: results=10; labelled_DOI=none; cache=miss; seconds=1.595
+  openalex/semantic: results=10; labelled_DOI=none; cache=miss; seconds=2.938
+  semantic_scholar/keyword: results=0; labelled_DOI=none; cache=miss; seconds=3.334
+  europe_pmc/keyword: results=0; labelled_DOI=none; cache=miss; seconds=4.940
+Stage timings (seconds):
+  query_building=0.008
+  source_search_sum=55.127 (parallel calls overlap; see per-query timings above)
+  enrichment=0.064
+  passages_embedded=233 before prefilter; 45 after prefilter
+  passage_extraction=2.198
+  embedding=warm call=1.894s; ranking_excluding_embedding=0.587
+  total=26.705
+  openalex_cost_usd=0.004000
+  semantic_scholar_snippet_works=0; with_DOI=0

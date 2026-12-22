@@ -13,6 +13,7 @@ from .base import (
     validate_doi,
     validate_search_args,
 )
+from .work_types import normalize_source_work_type
 
 CROSSREF_WORKS_URL = "https://api.crossref.org/works"
 _SELECT_FIELDS = (
@@ -118,7 +119,9 @@ def _parse_item(item: Any) -> SourceRecord | None:
         abstract=_strip_jats_abstract(item.get("abstract")),
         cited_by_count=cited_by_count,
         is_retracted=is_retracted,
-        work_type=optional_api_text(item.get("type"), 100),
+        work_type=normalize_source_work_type(
+            "crossref", optional_api_text(item.get("type"), 100)
+        ),
     )
 
 

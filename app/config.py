@@ -13,8 +13,15 @@ class Settings(BaseSettings):
     contact_email: str = ""
     source_cache_enabled: bool = True
     semantic_scholar_api_key: str = ""
+    openalex_api_key: str = ""
+    openalex_semantic_enabled: bool = True
     embedding_model_path: str = ""
     embedding_batch_size: int = 32
+    retrieval_max_passages_to_embed: int = 40
+    embedding_warmup_on_startup: bool = True
+    max_claims_retrieval: int = 10
+    retrieval_session_budget_seconds: float = 120.0
+    retrieval_rank_fusion: bool = False
 
 
 settings = Settings()

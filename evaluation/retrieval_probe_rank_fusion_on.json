@@ -1,0 +1,737 @@
+{
+  "is_accuracy_result": false,
+  "top": 5,
+  "results": [
+    {
+      "claim_number": 1,
+      "relevant_dois": [
+        "10.22989/jsts.2023.23.3.2",
+        "10.1109/mahc.2010.44"
+      ],
+      "per_source_counts": {
+        "crossref": 30,
+        "openalex": 30,
+        "openalex_semantic": 10,
+        "semantic_scholar": 0,
+        "europe_pmc": 0
+      },
+      "work_types": {
+        "openalex": [
+          "book",
+          "book-chapter",
+          "journal-article",
+          "other",
+          "preprint",
+          "proceedings"
+        ],
+        "crossref": [
+          "book-chapter",
+          "dataset",
+          "journal-article",
+          "other",
+          "preprint",
+          "proceedings"
+        ]
+      },
+      "openalex_cost_usd": 0.004,
+      "passages_before_embedding": 191,
+      "passages_after_embedding": 44,
+      "semantic_scholar_snippet_works": 0,
+      "semantic_scholar_snippet_doi_count": 0,
+      "source_searches": [
+        {
+          "source": "openalex",
+          "variant": "keyword",
+          "count": 10,
+          "cache_hit": false,
+          "seconds": 2.294024700007867
+        },
+        {
+          "source": "openalex",
+          "variant": "generic",
+          "count": 10,
+          "cache_hit": false,
+          "seconds": 2.4457719000056386
+        },
+        {
+          "source": "openalex",
+          "variant": "natural",
+          "count": 10,
+          "cache_hit": false,
+          "seconds": 1.6165915000019595
+        },
+        {
+          "source": "crossref",
+          "variant": "keyword",
+          "count": 10,
+          "cache_hit": false,
+          "seconds": 6.1634059000061825
+        },
+        {
+          "source": "openalex_semantic",
+          "variant": "semantic",
+          "count": 10,
+          "cache_hit": false,
+          "seconds": 3.720668599999044
+        },
+        {
+          "source": "crossref",
+          "variant": "natural",
+          "count": 10,
+          "cache_hit": false,
+          "seconds": 8.582221999997273
+        },
+        {
+          "source": "crossref",
+          "variant": "generic",
+          "count": 10,
+          "cache_hit": false,
+          "seconds": 12.613811300019734
+        }
+      ],
+      "sources_queried": [
+        "crossref",
+        "openalex"
+      ],
+      "sources_failed": {},
+      "seconds": 39.269,
+      "candidates": [
+        {
+          "source": "openalex",
+          "rank": 1,
+          "title": "Cybernetics, Automata Studies, and the Dartmouth Conference on Artificial Intelligence",
+          "year": 2010,
+          "doi": "10.1109/mahc.2010.44",
+          "title_only": false,
+          "relevance": 0.6773
+        },
+        {
+          "source": "crossref",
+          "rank": 2,
+          "title": "\"We Propose That a 2-Month, 10-Man Study of Artificial Intelligence Be Carried Out During the Summer of 1956 at Dartmouth College” - A (Different Kind of) History of AI",
+          "year": 2026,
+          "doi": "10.2139/ssrn.5999075",
+          "title_only": true,
+          "relevance": 0.347
+        },
+        {
+          "source": "openalex",
+          "rank": 3,
+          "title": "Applicability of Artificial Intelligence in Different Fields of Life",
+          "year": 2013,
+          "doi": "10.70729/1130915",
+          "title_only": false,
+          "relevance": 0.4711
+        },
+        {
+          "source": "openalex",
+          "rank": 4,
+          "title": "Artificial Intelligence",
+          "year": 2017,
+          "doi": "10.1002/9781405164535.ch26",
+          "title_only": false,
+          "relevance": 0.7156
+        },
+        {
+          "source": "openalex",
+          "rank": 5,
+          "title": "Artificial Intelligence: Role and Influences in Academic Communication",
+          "year": 2025,
+          "doi": "10.55206/tpca2116",
+          "title_only": false,
+          "relevance": 0.63
+        }
+      ],
+      "relevant_ranks": {
+        "10.22989/jsts.2023.23.3.2": null,
+        "10.1109/mahc.2010.44": 1
+      },
+      "any_relevant_in_top_5": true
+    },
+    {
+      "claim_number": 2,
+      "relevant_dois": [],
+      "per_source_counts": {
+        "crossref": 20,
+        "openalex": 30,
+        "openalex_semantic": 10,
+        "semantic_scholar": 0,
+        "europe_pmc": 0
+      },
+      "work_types": {
+        "openalex": [
+          "book",
+          "book-chapter",
+          "dissertation",
+          "journal-article",
+          "other",
+          "proceedings"
+        ],
+        "crossref": [
+          "book",
+          "book-chapter",
+          "journal-article",
+          "preprint"
+        ]
+      },
+      "openalex_cost_usd": 0.004,
+      "passages_before_embedding": 180,
+      "passages_after_embedding": 46,
+      "semantic_scholar_snippet_works": 0,
+      "semantic_scholar_snippet_doi_count": 0,
+      "source_searches": [
+        {
+          "source": "openalex",
+          "variant": "keyword",
+          "count": 10,
+          "cache_hit": false,
+          "seconds": 2.307228599966038
+        },
+        {
+          "source": "openalex",
+          "variant": "generic",
+          "count": 10,
+          "cache_hit": false,
+          "seconds": 2.2152526999707334
+        },
+        {
+          "source": "openalex",
+          "variant": "natural",
+          "count": 10,
+          "cache_hit": false,
+          "seconds": 1.6641464999993332
+        },
+        {
+          "source": "crossref",
+          "variant": "natural",
+          "count": 0,
+          "cache_hit": false,
+          "seconds": 3.3008502000011504
+        },
+        {
+          "source": "openalex_semantic",
+          "variant": "semantic",
+          "count": 10,
+          "cache_hit": false,
+          "seconds": 2.219594899972435
+        },
+        {
+          "source": "crossref",
+          "variant": "generic",
+          "count": 10,
+          "cache_hit": false,
+          "seconds": 7.65855960000772
+        },
+        {
+          "source": "crossref",
+          "variant": "keyword",
+          "count": 10,
+          "cache_hit": false,
+          "seconds": 10.166085299977567
+        }
+      ],
+      "sources_queried": [
+        "crossref",
+        "openalex"
+      ],
+      "sources_failed": {},
+      "seconds": 15.393,
+      "candidates": [
+        {
+          "source": "openalex",
+          "rank": 1,
+          "title": "Artificial Intelligence (AI) in medicine as a strategic valuable tool",
+          "year": 2021,
+          "doi": "10.11604/pamj.2021.38.184.28197",
+          "title_only": false,
+          "relevance": 0.8657
+        },
+        {
+          "source": "openalex",
+          "rank": 2,
+          "title": "Alan Turing creator of Artificial Languages",
+          "year": 2012,
+          "doi": "10.13130/2037-4550/2385",
+          "title_only": false,
+          "relevance": 0.6978
+        },
+        {
+          "source": "openalex",
+          "rank": 3,
+          "title": "Introduction to artificial intelligence in medicine",
+          "year": 2019,
+          "doi": "10.1080/13645706.2019.1575882",
+          "title_only": false,
+          "relevance": 0.8334
+        },
+        {
+          "source": "openalex",
+          "rank": 4,
+          "title": "Artificial intelligence from Alan Turing to today and beyond: Perspectives for education",
+          "year": 2026,
+          "doi": "10.5937/itro26003s",
+          "title_only": false,
+          "relevance": 0.6839
+        },
+        {
+          "source": "crossref",
+          "rank": 5,
+          "title": "Alan Turing and Human-Like Intelligence",
+          "year": 2021,
+          "doi": "10.1093/oso/9780198862536.003.0002",
+          "title_only": false,
+          "relevance": 0.6345
+        }
+      ],
+      "relevant_ranks": {},
+      "any_relevant_in_top_5": false
+    },
+    {
+      "claim_number": 3,
+      "relevant_dois": [],
+      "per_source_counts": {
+        "crossref": 30,
+        "openalex": 30,
+        "openalex_semantic": 10,
+        "semantic_scholar": 0,
+        "europe_pmc": 0
+      },
+      "work_types": {
+        "openalex": [
+          "book",
+          "dissertation",
+          "journal-article"
+        ],
+        "crossref": [
+          "book",
+          "book-chapter",
+          "dataset",
+          "journal-article",
+          "other",
+          "preprint"
+        ]
+      },
+      "openalex_cost_usd": 0.004,
+      "passages_before_embedding": 272,
+      "passages_after_embedding": 46,
+      "semantic_scholar_snippet_works": 0,
+      "semantic_scholar_snippet_doi_count": 0,
+      "source_searches": [
+        {
+          "source": "openalex",
+          "variant": "keyword",
+          "count": 10,
+          "cache_hit": false,
+          "seconds": 1.900990099995397
+        },
+        {
+          "source": "openalex",
+          "variant": "generic",
+          "count": 10,
+          "cache_hit": false,
+          "seconds": 1.9179746000445448
+        },
+        {
+          "source": "openalex",
+          "variant": "natural",
+          "count": 10,
+          "cache_hit": false,
+          "seconds": 2.0980415999656543
+        },
+        {
+          "source": "openalex_semantic",
+          "variant": "semantic",
+          "count": 10,
+          "cache_hit": false,
+          "seconds": 2.873600399994757
+        },
+        {
+          "source": "crossref",
+          "variant": "natural",
+          "count": 10,
+          "cache_hit": false,
+          "seconds": 5.591966299980413
+        },
+        {
+          "source": "crossref",
+          "variant": "generic",
+          "count": 10,
+          "cache_hit": false,
+          "seconds": 8.540491099993233
+        },
+        {
+          "source": "crossref",
+          "variant": "keyword",
+          "count": 10,
+          "cache_hit": false,
+          "seconds": 10.28158579999581
+        }
+      ],
+      "sources_queried": [
+        "crossref",
+        "openalex"
+      ],
+      "sources_failed": {},
+      "seconds": 17.01,
+      "candidates": [
+        {
+          "source": "openalex",
+          "rank": 1,
+          "title": "Enhancing Yorùbá Language Education with Technology",
+          "year": 2025,
+          "doi": null,
+          "title_only": false,
+          "relevance": 0.4982
+        },
+        {
+          "source": "openalex",
+          "rank": 2,
+          "title": "An Endangered Nigerian Indigenous Language: The Case of Yorùbá Language",
+          "year": 2013,
+          "doi": null,
+          "title_only": false,
+          "relevance": 0.5266
+        },
+        {
+          "source": "openalex",
+          "rank": 3,
+          "title": "PROMOTING Yorùbá LANGUAGE LITERACY IN GENERAL STUDIES CURRICULUM: STRATEGIES AND IMPACTS",
+          "year": 2026,
+          "doi": null,
+          "title_only": false,
+          "relevance": 0.5223
+        },
+        {
+          "source": "crossref",
+          "rank": 4,
+          "title": "Precursors of the 1930 Great Indigenous Revival among the Yoruba People of Southwestern Nigeria",
+          "year": 2013,
+          "doi": "10.5901/jesr.2013.v3n2p149",
+          "title_only": true,
+          "relevance": 0.2536
+        },
+        {
+          "source": "openalex",
+          "rank": 5,
+          "title": "Yoruba-Speaking Peoples in Dahomey",
+          "year": 1947,
+          "doi": "10.2307/1156860",
+          "title_only": false,
+          "relevance": 0.5991
+        }
+      ],
+      "relevant_ranks": {},
+      "any_relevant_in_top_5": false
+    },
+    {
+      "claim_number": 4,
+      "relevant_dois": [],
+      "per_source_counts": {
+        "crossref": 30,
+        "openalex": 27,
+        "openalex_semantic": 0,
+        "semantic_scholar": 0,
+        "europe_pmc": 0
+      },
+      "work_types": {
+        "openalex": [
+          "journal-article",
+          "report"
+        ],
+        "crossref": [
+          "book",
+          "book-chapter",
+          "dataset",
+          "journal-article",
+          "preprint"
+        ]
+      },
+      "openalex_cost_usd": 0.003,
+      "passages_before_embedding": 241,
+      "passages_after_embedding": 40,
+      "semantic_scholar_snippet_works": 0,
+      "semantic_scholar_snippet_doi_count": 0,
+      "source_searches": [
+        {
+          "source": "openalex",
+          "variant": "keyword",
+          "count": 7,
+          "cache_hit": false,
+          "seconds": 2.2022534999996424
+        },
+        {
+          "source": "openalex",
+          "variant": "generic",
+          "count": 10,
+          "cache_hit": false,
+          "seconds": 2.2430351999937557
+        },
+        {
+          "source": "openalex",
+          "variant": "natural",
+          "count": 10,
+          "cache_hit": false,
+          "seconds": 1.8447058000019751
+        },
+        {
+          "source": "crossref",
+          "variant": "keyword",
+          "count": 10,
+          "cache_hit": false,
+          "seconds": 4.539568200008944
+        },
+        {
+          "source": "openalex_semantic",
+          "variant": "semantic",
+          "count": 0,
+          "cache_hit": false,
+          "seconds": 0.9939895000425167
+        },
+        {
+          "source": "crossref",
+          "variant": "generic",
+          "count": 10,
+          "cache_hit": false,
+          "seconds": 5.550436699995771
+        },
+        {
+          "source": "europe_pmc",
+          "variant": "keyword",
+          "count": 0,
+          "cache_hit": false,
+          "seconds": 3.6614173999987543
+        },
+        {
+          "source": "crossref",
+          "variant": "natural",
+          "count": 10,
+          "cache_hit": false,
+          "seconds": 7.578010900004301
+        }
+      ],
+      "sources_queried": [
+        "crossref",
+        "openalex",
+        "europe_pmc"
+      ],
+      "sources_failed": {},
+      "seconds": 16.656,
+      "candidates": [
+        {
+          "source": "openalex",
+          "rank": 1,
+          "title": "Severe malaria intervention status in Nigeria: workshop meeting report",
+          "year": 2024,
+          "doi": "10.1186/s12936-024-05001-1",
+          "title_only": false,
+          "relevance": 0.6135
+        },
+        {
+          "source": "openalex",
+          "rank": 2,
+          "title": "Facilitators and barriers to seasonal malaria chemoprevention (SMC) uptake in Nigeria: a qualitative approach",
+          "year": 2023,
+          "doi": "10.1186/s12936-023-04547-w",
+          "title_only": false,
+          "relevance": 0.6136
+        },
+        {
+          "source": "openalex",
+          "rank": 3,
+          "title": "Awareness and acceptability of malaria vaccine among caregivers of under-5 children in Northern Nigeria",
+          "year": 2023,
+          "doi": "10.1186/s12936-023-04768-z",
+          "title_only": false,
+          "relevance": 0.5986
+        },
+        {
+          "source": "crossref",
+          "rank": 4,
+          "title": "Perception and awareness towards malaria vaccine policy implementation in Nigeria by health policy actors",
+          "year": 2023,
+          "doi": "10.1186/s12936-023-04536-z",
+          "title_only": false,
+          "relevance": 0.5674
+        },
+        {
+          "source": "openalex",
+          "rank": 5,
+          "title": "Awareness, perceptions and intent to comply with the prospective malaria vaccine in parts of South Eastern Nigeria",
+          "year": 2018,
+          "doi": "10.1186/s12936-018-2335-0",
+          "title_only": false,
+          "relevance": 0.6303
+        }
+      ],
+      "relevant_ranks": {},
+      "any_relevant_in_top_5": false
+    },
+    {
+      "claim_number": 5,
+      "relevant_dois": [],
+      "per_source_counts": {
+        "crossref": 20,
+        "openalex": 21,
+        "openalex_semantic": 10,
+        "semantic_scholar": 0,
+        "europe_pmc": 0
+      },
+      "work_types": {
+        "openalex": [
+          "dissertation",
+          "journal-article",
+          "other",
+          "preprint"
+        ],
+        "crossref": [
+          "book-chapter",
+          "journal-article",
+          "other",
+          "proceedings",
+          "report"
+        ]
+      },
+      "openalex_cost_usd": 0.0041,
+      "passages_before_embedding": 231,
+      "passages_after_embedding": 46,
+      "semantic_scholar_snippet_works": 0,
+      "semantic_scholar_snippet_doi_count": 0,
+      "source_searches": [
+        {
+          "source": "openalex",
+          "variant": "keyword",
+          "count": 1,
+          "cache_hit": false,
+          "seconds": 1.9581977999769151
+        },
+        {
+          "source": "openalex",
+          "variant": "generic",
+          "count": 10,
+          "cache_hit": false,
+          "seconds": 2.368966799986083
+        },
+        {
+          "source": "openalex",
+          "variant": "natural",
+          "count": 10,
+          "cache_hit": false,
+          "seconds": 1.8006071000127122
+        },
+        {
+          "source": "crossref",
+          "variant": "natural",
+          "count": 0,
+          "cache_hit": false,
+          "seconds": 3.9721012000227347
+        },
+        {
+          "source": "openalex_semantic",
+          "variant": "semantic",
+          "count": 10,
+          "cache_hit": false,
+          "seconds": 3.6130175999714993
+        },
+        {
+          "source": "europe_pmc",
+          "variant": "keyword",
+          "count": 0,
+          "cache_hit": false,
+          "seconds": 2.0567287000012584
+        },
+        {
+          "source": "crossref",
+          "variant": "generic",
+          "count": 10,
+          "cache_hit": false,
+          "seconds": 8.497055500047281
+        },
+        {
+          "source": "crossref",
+          "variant": "keyword",
+          "count": 10,
+          "cache_hit": false,
+          "seconds": 9.26046880002832
+        }
+      ],
+      "sources_queried": [
+        "crossref",
+        "openalex",
+        "europe_pmc"
+      ],
+      "sources_failed": {},
+      "seconds": 17.726,
+      "candidates": [
+        {
+          "source": "openalex",
+          "rank": 1,
+          "title": "Lower Use of and Potential Barriers to Using Patient Portals Among Limited English Proficient Latino and Chinese American Adults: A Health Techquity Concern",
+          "year": 2025,
+          "doi": "10.7812/tpp/24.119",
+          "title_only": false,
+          "relevance": 0.5744
+        },
+        {
+          "source": "openalex",
+          "rank": 2,
+          "title": "Using Language Technology to Mediate Medical Information on Health Portals : User Studies and Experiments",
+          "year": 2018,
+          "doi": null,
+          "title_only": false,
+          "relevance": 0.5688
+        },
+        {
+          "source": "openalex",
+          "rank": 3,
+          "title": "Digital Health Technology Use Among Spanish Speakers in the US: A Scoping Review",
+          "year": 2025,
+          "doi": "10.1001/jamanetworkopen.2025.10386",
+          "title_only": false,
+          "relevance": 0.5689
+        },
+        {
+          "source": "openalex",
+          "rank": 4,
+          "title": "Digital Health Information Disparities in Older Adults: a Mixed Methods Study",
+          "year": 2021,
+          "doi": "10.1007/s40615-020-00931-3",
+          "title_only": true,
+          "relevance": 0.2008
+        },
+        {
+          "source": "openalex",
+          "rank": 5,
+          "title": "Language Barriers and Access to Hospital Patient Portals in the US",
+          "year": 2025,
+          "doi": "10.1001/jamanetworkopen.2025.37864",
+          "title_only": false,
+          "relevance": 0.5463
+        }
+      ],
+      "relevant_ranks": {},
+      "any_relevant_in_top_5": false
+    }
+  ],
+  "distinct_work_types": {
+    "openalex": [
+      "book",
+      "book-chapter",
+      "dissertation",
+      "journal-article",
+      "other",
+      "preprint",
+      "proceedings",
+      "report"
+    ],
+    "crossref": [
+      "book",
+      "book-chapter",
+      "dataset",
+      "journal-article",
+      "other",
+      "preprint",
+      "proceedings",
+      "report"
+    ]
+  }
+}

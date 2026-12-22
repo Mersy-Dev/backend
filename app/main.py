@@ -1,4 +1,6 @@
 import logging
+import threading
+import time
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
@@ -13,10 +15,27 @@ from .limiter import limiter
 from .routers import auth, verification
 from .services.claim_extraction import warm_up_model
 from .services.pipeline import recover_interrupted_sessions
+from .ml.embedding_model import EmbeddingUnavailableError, warm_up_embedding_model
 
 logger = logging.getLogger(__name__)
 
 Base.metadata.create_all(bind=engine)  # replace with Alembic migrations before deployment
+
+
+def _warm_embedding_in_background() -> None:
+    started_at = time.perf_counter()
+    try:
+        warm_up_embedding_model()
+    except EmbeddingUnavailableError as error:
+        logger.warning(
+            "Embedding model startup warm-up failed (%s)",
+            type(error).__name__,
+        )
+    else:
+        logger.info(
+            "Embedding model startup warm-up completed in %.3f seconds",
+            time.perf_counter() - started_at,
+        )
 
 
 @asynccontextmanager
@@ -25,6 +44,12 @@ async def lifespan(_: FastAPI):
         warm_up_model()
     except Exception:
         logger.exception("spaCy model warm-up failed; extraction will fail per submission")
+    if settings.embedding_warmup_on_startup:
+        threading.Thread(
+            target=_warm_embedding_in_background,
+            name="verifai-embedding-warmup",
+            daemon=True,
+        ).start()
     recover_interrupted_sessions()
     yield
 

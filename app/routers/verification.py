@@ -5,10 +5,17 @@ from sqlalchemy.orm import Session
 from ..db import get_db
 from ..deps import current_user
 from ..limiter import limiter
-from ..models import Claim, User, VerificationSession
-from ..schemas import ClaimOut, SessionDetailOut, SessionOut, SubmissionIn
+from ..models import Claim, EvidenceSource, User, VerificationSession
+from ..schemas import (
+    ClaimEvidenceOut,
+    ClaimOut,
+    SessionDetailOut,
+    SessionOut,
+    SubmissionIn,
+)
 from ..security import sanitise_submission
 from ..services.pipeline import process_session
+from ..services.retrieval_limits import search_submission_quota
 
 router = APIRouter(prefix="/api/verification", tags=["verification"])
 
@@ -33,10 +40,25 @@ def submit(
     text = sanitise_submission(body.text)
     if len(text) < 20:
         raise HTTPException(422, "Submission is too short after cleaning")
+    reservation = None
+    if body.search_external_sources:
+        reservation = search_submission_quota.reserve(user.id)
+        if reservation is None:
+            raise HTTPException(
+                429,
+                "External-search limit reached (10 submissions per 24 hours).",
+            )
     s = VerificationSession(user_id=user.id, title=body.title, subject=body.subject, original_text=text)
-    db.add(s)
-    db.commit()
-    background_tasks.add_task(process_session, s.id)
+    try:
+        db.add(s)
+        db.commit()
+    except Exception:
+        if reservation is not None:
+            search_submission_quota.release(user.id, reservation)
+        raise
+    background_tasks.add_task(
+        process_session, s.id, body.search_external_sources
+    )
     return s
 
 
@@ -59,6 +81,37 @@ def session_claims(
         .order_by(Claim.position.asc())
     )
     return db.scalars(q).all()
+
+
+@router.get("/{session_id}/evidence", response_model=list[ClaimEvidenceOut])
+def session_evidence(
+    session_id: str,
+    user: User = Depends(current_user),
+    db: Session = Depends(get_db),
+):
+    _owned_session(db, session_id, user)
+    claims = db.scalars(
+        select(Claim)
+        .where(Claim.session_id == session_id)
+        .order_by(Claim.position.asc())
+    ).all()
+    evidence_rows = db.scalars(
+        select(EvidenceSource)
+        .join(Claim, EvidenceSource.claim_id == Claim.id)
+        .where(Claim.session_id == session_id)
+        .order_by(Claim.position.asc(), EvidenceSource.rank.asc())
+    ).all()
+    evidence_by_claim: dict[str, list[EvidenceSource]] = {}
+    for evidence in evidence_rows:
+        evidence_by_claim.setdefault(evidence.claim_id, []).append(evidence)
+    return [
+        {
+            "claim_id": claim.id,
+            "claim_status": claim.status,
+            "evidence": evidence_by_claim.get(claim.id, []),
+        }
+        for claim in claims
+    ]
 
 
 @router.get("/{session_id}", response_model=SessionDetailOut)

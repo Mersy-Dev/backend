@@ -7,7 +7,7 @@ from dataclasses import replace
 from .sources.base import SourceApi, SourceRecord, normalize_api_doi
 
 
-def _normalized_title(title: str) -> str:
+def normalized_title(title: str) -> str:
     without_punctuation = "".join(
         " " if unicodedata.category(character).startswith("P") else character
         for character in title.casefold()
@@ -16,13 +16,24 @@ def _normalized_title(title: str) -> str:
 
 
 def _work_key(record: SourceRecord) -> tuple[str, str, int | str] | None:
+    if record.title_match_identity:
+        title = normalized_title(record.title)
+        return ("title-match", title, "") if title else None
     doi = normalize_api_doi(record.doi)
     if doi:
         return ("doi", doi.casefold(), "")
-    title = _normalized_title(record.title)
+    title = normalized_title(record.title)
     if title and record.year is not None:
         return ("title-year", title, record.year)
     return None
+
+
+def work_identity(record: SourceRecord) -> tuple[str, str, int | str]:
+    """Return a stable work key, with a record-specific fallback for incomplete metadata."""
+    key = _work_key(record)
+    if key is not None:
+        return key
+    return ("record", f"{record.source_api}:{record.external_id}", "")
 
 
 def _has_text(value: str | None) -> bool:

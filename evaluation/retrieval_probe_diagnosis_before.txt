@@ -1,0 +1,100 @@
+MANUAL RETRIEVAL DIAGNOSIS - real external APIs; not an accuracy result.
+
+CLAIM #1
+Source query results (query text omitted):
+  crossref/keyword: results=10; labelled_DOI=10.1109/mahc.2010.44; cache=miss; seconds=4.996
+  openalex/keyword: results=10; labelled_DOI=none; cache=miss; seconds=3.049
+  openalex/natural: results=10; labelled_DOI=none; cache=miss; seconds=3.069
+Raw returned titles for Dartmouth claim (first 10 per source):
+  crossref:
+    Dartmouth Winter Carnival, Feb. 6-7
+    "We Propose That a 2-Month, 10-Man Study of Artificial Intelligence Be Carried Out During the Summer of 1956 at Dartmouth College” - A (Different Kind of) History of AI
+    Cybernetics, Automata Studies, and the Dartmouth Conference on Artificial Intelligence
+    Dartmouth Medical School
+    Research on the Application of Artificial Intelligence in the Financial Field
+    AI as a socratic dialogue partner: A conceptual discussion on generative artificial intelligence as a cognitive scaffold for academic enquiry
+    11Chapter 1 “We propose that a 2-month, 10-man study of artificial intelligence be carried out during the summer of 1956 at Dartmouth College” – A (different kind of) history of AI
+    Application Analysis of Generative Artificial Intelligence in The field of Open Source Intelligence
+    Dartmouth Medical School
+    Philosophies of Artificial Intelligence
+  openalex:
+    Leadership in the age of artificial intelligence
+    Entrepreneurship and artificial intelligence: a bibliometric analysis
+    Robotics and Automation with Artificial Intelligence: Improving Efficiency and Quality
+    Emotions and Artificial Intelligence
+    Application of Artificial Intelligence in rehabilitation science: A scientometric investigation Utilizing Citespace
+    The Evolution of Artificial Intelligence: From Resurgence to Future Frontiers
+    Strategic Management in The Era of Artificial Intelligence Implications, Opportunities, and Challenges
+    Ethical Perspectives on Artificial Intelligence in Biomedical Engineering
+    Artificial intelligence from sociological and legal perspectives
+    Artificial intelligence and robotics as the driving power of modern society
+  semantic_scholar:
+  europe_pmc:
+  DOI 10.22989/jsts.2023.23.3.2: returned by none
+    merged=False; abstract_present=False; passages_extracted=0
+    stage=never returned by any source
+  DOI 10.1109/mahc.2010.44: returned by crossref/keyword
+    merged=True; abstract_present=True; passages_extracted=2
+    best_passage_relevance=0.6773; pre_cut_rank=3; disposition=ranked
+    stage=retained at passage rank 3
+Stage timings (seconds):
+  query_building=0.782
+  source_search_sum=11.114 (parallel calls overlap; see per-query timings above)
+  enrichment=1.755
+  passage_extraction=1.523
+  embedding=cold first call=31.064s; ranking_excluding_embedding=1.595
+  total=41.730
+
+CLAIM #2
+Source query results (query text omitted):
+  crossref/keyword: results=10; labelled_DOI=none; cache=miss; seconds=5.846
+  openalex/keyword: results=10; labelled_DOI=none; cache=miss; seconds=1.734
+  openalex/natural: results=10; labelled_DOI=none; cache=miss; seconds=1.763
+Stage timings (seconds):
+  query_building=0.008
+  source_search_sum=9.342 (parallel calls overlap; see per-query timings above)
+  enrichment=1.242
+  passage_extraction=0.897
+  embedding=warm call=4.043s; ranking_excluding_embedding=1.382
+  total=13.434
+
+CLAIM #3
+Source query results (query text omitted):
+  crossref/keyword: results=10; labelled_DOI=none; cache=miss; seconds=6.031
+  openalex/keyword: results=10; labelled_DOI=none; cache=miss; seconds=1.579
+  openalex/natural: results=10; labelled_DOI=none; cache=miss; seconds=1.741
+Stage timings (seconds):
+  query_building=0.013
+  source_search_sum=9.351 (parallel calls overlap; see per-query timings above)
+  enrichment=1.831
+  passage_extraction=1.764
+  embedding=warm call=7.291s; ranking_excluding_embedding=1.969
+  total=18.918
+
+CLAIM #4
+Source query results (query text omitted):
+  crossref/keyword: results=10; labelled_DOI=none; cache=miss; seconds=4.560
+  openalex/keyword: results=7; labelled_DOI=none; cache=miss; seconds=2.111
+  openalex/natural: results=10; labelled_DOI=none; cache=miss; seconds=2.133
+  europe_pmc/keyword: results=0; labelled_DOI=none; cache=miss; seconds=4.989
+Stage timings (seconds):
+  query_building=0.010
+  source_search_sum=13.793 (parallel calls overlap; see per-query timings above)
+  enrichment=1.759
+  passage_extraction=1.807
+  embedding=warm call=8.648s; ranking_excluding_embedding=2.831
+  total=20.062
+
+CLAIM #5
+Source query results (query text omitted):
+  crossref/keyword: results=10; labelled_DOI=none; cache=miss; seconds=7.229
+  openalex/keyword: results=1; labelled_DOI=none; cache=miss; seconds=2.051
+  openalex/natural: results=10; labelled_DOI=none; cache=miss; seconds=2.103
+  europe_pmc/keyword: results=0; labelled_DOI=none; cache=miss; seconds=6.937
+Stage timings (seconds):
+  query_building=0.010
+  source_search_sum=18.319 (parallel calls overlap; see per-query timings above)
+  enrichment=1.156
+  passage_extraction=1.165
+  embedding=warm call=3.817s; ranking_excluding_embedding=1.031
+  total=14.425

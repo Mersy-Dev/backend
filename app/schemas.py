@@ -34,6 +34,7 @@ class SubmissionIn(BaseModel):
     text: str = Field(min_length=20)
     title: str | None = Field(default=None, max_length=200)
     subject: str | None = Field(default=None, max_length=100)
+    search_external_sources: bool = False
 
     @field_validator("text")
     @classmethod
@@ -83,8 +84,26 @@ class EvidenceSourceOut(BaseModel):
     doi: str | None
     url: str | None
     passage_text: str | None
+    passage_origin: str
+    passage_section_name: str | None
     relevance_score: float | None
     credibility_score: float | None
     credibility_reason: str | None
+    work_type: str | None
+    cited_by_count: int | None
+    is_retracted: bool
+    also_found_in: list[Literal["crossref", "openalex", "semantic_scholar", "europe_pmc"]]
+    embedding_score: float | None
+    lexical_score: float | None
+    flags: list[str]
+    title_only: bool
+    matches_cited_hint: bool
+    rank: int
     retrieved_at: datetime
     model_config = {"from_attributes": True}
+
+
+class ClaimEvidenceOut(BaseModel):
+    claim_id: str
+    claim_status: str
+    evidence: list[EvidenceSourceOut]

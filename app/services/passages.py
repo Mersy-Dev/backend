@@ -22,6 +22,9 @@ class Passage:
     source_ref: SourceReference
     sentence_start: int
     title_only: bool
+    sentence_count: int = 1
+    origin: str = "abstract"
+    section_name: str | None = None
 
 
 def _truncate_at_word_boundary(text: str, limit: int) -> str:
@@ -64,6 +67,9 @@ def extract_passages(
                 source_ref=reference,
                 sentence_start=0,
                 title_only=True,
+                sentence_count=1,
+                origin="title",
+                section_name=None,
             )
         ]
 
@@ -86,6 +92,9 @@ def extract_passages(
                 source_ref=reference,
                 sentence_start=start,
                 title_only=False,
+                sentence_count=min(2, len(sentences) - start),
+                origin="full_text" if record.is_snippet else "abstract",
+                section_name=None,
             )
         )
     return passages

@@ -1,3 +1,5 @@
+import re
+
 import pytest
 
 from app.services.query_builder import build_queries
@@ -15,6 +17,12 @@ def test_dartmouth_claims_produce_academic_search_terms():
     assert "dartmouth" in field.keyword_query.casefold()
     assert "1956" in field.keyword_query
     assert "artificial intelligence" in field.keyword_query.casefold()
+    assert "conference" not in field.keyword_query.casefold().split()
+    assert '"artificial intelligence"' in field.keyword_query.casefold()
+    assert "dartmouth conference" in field.generic_query.casefold()
+    assert "1956" in field.generic_query
+    assert "artificial intelligence" in field.generic_query.casefold()
+    assert '"' not in field.generic_query
     assert turing.natural_query == "Alan Turing organised the conference."
     assert field.citation_hints == []
 
@@ -39,8 +47,9 @@ def test_jegede_citation_is_returned_as_a_hint_and_removed_from_queries():
     assert "(Jegede, 2002)" not in result.keyword_query
     assert "(" not in result.natural_query
     assert "Jegede" not in result.natural_query
-    assert "language familiarity" in result.keyword_query.casefold()
-    assert "cultural factors" in result.keyword_query.casefold()
+    assert '"language familiarity"' in result.keyword_query.casefold()
+    assert '"cultural factors"' in result.keyword_query.casefold()
+    assert '"' not in result.generic_query
 
 
 def test_yoruba_claim_preserves_named_entities_and_number_phrase():
@@ -112,6 +121,18 @@ def test_claim_without_a_citation_has_no_hints():
     assert result.natural_query == "The Dartmouth Conference took place in 1956."
 
 
+def test_keyword_query_omits_place_from_take_place_idiom():
+    result = build_queries("The Dartmouth Conference took place in 1956.")
+    keywords = result.keyword_query.casefold()
+
+    assert "dartmouth" in keywords
+    assert "conference" not in keywords.split()
+    assert "1956" in keywords
+    assert "place" not in keywords.split()
+    assert "conference" in result.generic_query.casefold().split()
+    assert "place" not in result.generic_query.casefold().split()
+
+
 def test_very_long_claim_is_truncated_at_a_word_boundary():
     claim = "Research indicates " + "academic evidence " * 30 + "supports this result."
 
@@ -133,6 +154,22 @@ def test_keyword_query_obeys_term_and_character_limits():
 
     assert len(keyword_query.split()) <= 10
     assert len(keyword_query) <= 120
+    generic_query = build_queries(claim).generic_query
+    assert len(generic_query.split()) <= 10
+    assert len(generic_query) <= 120
+
+
+def test_keyword_query_quotes_multiword_phrases_and_strips_claim_quotes():
+    result = build_queries(
+        'The phrase "artificial intelligence" changed the "language familiarity" '
+        "research area."
+    )
+
+    assert '"artificial intelligence"' in result.keyword_query.casefold()
+    assert '\\"' not in result.keyword_query
+    assert result.keyword_query.count('"') % 2 == 0
+    assert '"' not in result.generic_query
+    assert '"' not in result.natural_query
 
 
 def test_keyword_query_omits_stopwords_and_filler():
@@ -147,9 +184,56 @@ def test_keyword_query_omits_stopwords_and_filler():
     assert "certain" not in keywords
 
 
+def test_generic_nouns_are_never_in_quoted_phrases():
+    result = build_queries(
+        'The "Dartmouth Conference" and "AI workshop" project reported 1956 results.'
+    )
+    variants = (
+        result.keyword_query,
+        result.generic_query,
+        result.natural_query,
+    )
+    generic_nouns = (
+        "conference|workshop|symposium|summit|meeting|project|programme|program|"
+        "study|paper|report|event|initiative|department"
+    )
+
+    assert all(
+        re.search(rf'"[^"]*\b(?:{generic_nouns})\b[^"]*"', query, re.IGNORECASE)
+        is None
+        for query in variants
+    )
+
+
+def test_queries_without_generic_nouns_preserve_name_and_concept_phrases():
+    result = build_queries("Alan Turing introduced artificial intelligence in 1956.")
+
+    assert '"Alan Turing"' in result.keyword_query
+    assert '"artificial intelligence"' in result.keyword_query.casefold()
+    assert "1956" in result.keyword_query
+    assert '"' not in result.generic_query
+    assert "conference" not in result.generic_query.casefold()
+
+
+@pytest.mark.parametrize(
+    "claim",
+    [
+        "The conference will take place in 1956.",
+        "The conference has taken place in 1956.",
+        "The conference takes place in 1956.",
+        "The conference is taking place in 1956.",
+    ],
+)
+def test_keyword_query_omits_place_for_take_place_inflections(claim):
+    keywords = build_queries(claim).keyword_query.casefold().split()
+
+    assert "place" not in keywords
+
+
 @pytest.mark.parametrize("claim", ["", "  \t\n  "])
 def test_empty_claim_produces_empty_queries(claim):
     assert build_queries(claim).keyword_query == ""
+    assert build_queries(claim).generic_query == ""
     assert build_queries(claim).natural_query == ""
     assert build_queries(claim).citation_hints == []
 

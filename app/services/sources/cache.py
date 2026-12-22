@@ -16,6 +16,12 @@ CacheKey = tuple[str, str, int]
 
 
 @dataclass(frozen=True)
+class _CachedSearchResult:
+    records: list[SourceRecord]
+    cost_usd: float | None = None
+
+
+@dataclass(frozen=True)
 class _CacheEntry(Generic[T]):
     expires_at: float
     value: T
@@ -80,7 +86,10 @@ class TTLCache(Generic[T]):
             return len(self._entries)
 
 
-_SEARCH_CACHE: TTLCache[list[SourceRecord]] = TTLCache()
+_SEARCH_CACHE: TTLCache[_CachedSearchResult] = TTLCache()
+_DOI_ENRICHMENT_CACHE: TTLCache[
+    list[SourceRecord] | _CachedSearchResult
+] = TTLCache()
 
 
 def cached_search(
@@ -88,26 +97,89 @@ def cached_search(
     api_name: str,
     query: str,
     limit: int,
+    *,
+    on_cache_lookup: Callable[[bool], None] | None = None,
+    cost_getter: Callable[[], float | None] | None = None,
+    on_cost: Callable[[float], None] | None = None,
 ) -> list[SourceRecord]:
-    """Cache successful Crossref/OpenAlex search results in process memory only."""
-    if api_name not in {"crossref", "openalex"}:
-        raise ValueError("api_name must be crossref or openalex")
+    """Cache successful source searches in process memory only."""
+    if api_name not in {
+        "crossref",
+        "openalex",
+        "openalex-semantic",
+        "semantic_scholar",
+        "semantic_scholar_snippets",
+        "semantic_scholar_with_papers",
+        "europe_pmc",
+    }:
+        raise ValueError("unsupported source API name")
     if not isinstance(query, str):
         raise TypeError("query must be text")
     if type(limit) is not int:
         raise TypeError("limit must be an integer")
     if not settings.source_cache_enabled:
-        return source_module_search_fn(query, limit)
+        if on_cache_lookup is not None:
+            on_cache_lookup(False)
+        result = source_module_search_fn(query, limit)
+        cost = cost_getter() if cost_getter is not None else None
+        if cost is not None and on_cost is not None:
+            on_cost(cost)
+        return result
 
     normalized_query = " ".join(query.split()).casefold()
     key: CacheKey = (api_name, normalized_query, limit)
     found, result = _SEARCH_CACHE.get(key)
+    if on_cache_lookup is not None:
+        on_cache_lookup(found)
     if found:
         if result is None:
             raise RuntimeError("Cache entry is missing its successful result")
+        if result.cost_usd is not None and on_cost is not None:
+            on_cost(result.cost_usd)
+        return result.records
+
+    records = source_module_search_fn(query, limit)
+    cost = cost_getter() if cost_getter is not None else None
+    if isinstance(records, list):
+        _SEARCH_CACHE.set(key, _CachedSearchResult(records, cost))
+    if cost is not None and on_cost is not None:
+        on_cost(cost)
+    return records
+
+
+def cached_openalex_doi_lookup(
+    lookup_fn: Callable[[list[str]], list[SourceRecord]],
+    dois: list[str],
+    *,
+    cost_getter: Callable[[], float | None] | None = None,
+    on_cost: Callable[[float], None] | None = None,
+) -> list[SourceRecord]:
+    """Cache successful batched DOI lookups in process memory only."""
+    normalized_dois = tuple(sorted({doi.casefold() for doi in dois}))
+    if not settings.source_cache_enabled:
+        result = lookup_fn(dois)
+        cost = cost_getter() if cost_getter is not None else None
+        if cost is not None and on_cost is not None:
+            on_cost(cost)
         return result
 
-    result = source_module_search_fn(query, limit)
-    if isinstance(result, list):
-        _SEARCH_CACHE.set(key, result)
-    return result
+    found, result = _DOI_ENRICHMENT_CACHE.get(normalized_dois)
+    if found:
+        if result is None:
+            raise RuntimeError("Cache entry is missing its successful result")
+        if isinstance(result, _CachedSearchResult):
+            if result.cost_usd is not None and on_cost is not None:
+                on_cost(result.cost_usd)
+            return result.records
+        return result
+
+    records = lookup_fn(dois)
+    cost = cost_getter() if cost_getter is not None else None
+    if isinstance(records, list):
+        _DOI_ENRICHMENT_CACHE.set(
+            normalized_dois,
+            _CachedSearchResult(records, cost),
+        )
+    if cost is not None and on_cost is not None:
+        on_cost(cost)
+    return records

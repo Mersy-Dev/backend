@@ -1,4 +1,5 @@
 import os
+import socket
 import tempfile
 import uuid
 from pathlib import Path
@@ -7,12 +8,27 @@ import pytest
 
 _TEST_DATABASE_PATH = Path(tempfile.gettempdir()) / f"verifai-tests-{uuid.uuid4().hex}.db"
 os.environ["DATABASE_URL"] = f"sqlite:///{_TEST_DATABASE_PATH.as_posix()}"
+os.environ["EMBEDDING_WARMUP_ON_STARTUP"] = "false"
 
 from fastapi.testclient import TestClient
 
 from app.db import Base, engine
 from app.limiter import limiter
 from app.main import app
+from app.services.retrieval_limits import (
+    search_submission_quota,
+    source_request_limiter,
+)
+
+
+_original_socket_connect = socket.socket.connect
+
+
+def _blocked_socket_connect(sock, address):
+    host = address[0] if isinstance(address, tuple) and address else address
+    if host in {"127.0.0.1", "::1", "localhost"}:
+        return _original_socket_connect(sock, address)
+    raise RuntimeError("Real network access is blocked in backend tests")
 
 
 @pytest.fixture(scope="session", autouse=True)
@@ -23,10 +39,24 @@ def remove_temporary_database():
 
 
 @pytest.fixture(autouse=True)
-def clean_database():
+def clean_database(monkeypatch, request):
     Base.metadata.drop_all(bind=engine)
     Base.metadata.create_all(bind=engine)
     limiter.reset()
+    search_submission_quota.clear()
+    source_request_limiter.reset()
+    if request.node.get_closest_marker("network") is None:
+        for variable in (
+            "HTTP_PROXY",
+            "HTTPS_PROXY",
+            "ALL_PROXY",
+            "http_proxy",
+            "https_proxy",
+            "all_proxy",
+        ):
+            monkeypatch.delenv(variable, raising=False)
+        monkeypatch.setattr(socket.socket, "connect", _blocked_socket_connect)
+        monkeypatch.setattr(source_request_limiter, "wait", lambda: None)
     yield
     Base.metadata.drop_all(bind=engine)
 

@@ -139,6 +139,33 @@ def test_title_only_passage_has_half_relevance_and_a_flag():
     assert ranked[0].lexical_score == pytest.approx(1.0)
     assert ranked[0].relevance == pytest.approx(0.5)
     assert ranked[0].flags == ["title_only"]
+    assert ranked[0].raw_relevance == pytest.approx(1.0)
+
+
+def test_title_only_threshold_uses_raw_score_and_drops_weak_titles():
+    claim = "The Dartmouth Conference took place in 1956."
+    matching = _passage(
+        "The Dartmouth Conference took place in 1956.",
+        title_only=True,
+        index=0,
+    )
+    unrelated = _passage(
+        "A study of unrelated methods.",
+        title_only=True,
+        index=1,
+    )
+
+    ranked = rank_passages(
+        claim,
+        [matching, unrelated],
+        _hash_embed,
+        min_relevance=0.30,
+    )
+
+    assert [item.passage for item in ranked] == [matching]
+    assert ranked[0].relevance == pytest.approx(0.5)
+    assert ranked[0].raw_relevance is not None
+    assert ranked[0].raw_relevance >= 0.30
 
 
 def test_year_is_included_in_lexical_content_words():
@@ -163,6 +190,25 @@ def test_empty_inputs_do_not_call_embedder():
 
     assert rank_passages("A claim.", [], fail_if_called) == []
     assert rank_passages(" \t ", [_passage("A passage.")], fail_if_called) == []
+
+
+def test_claim_and_passages_are_embedded_in_one_call():
+    claim = "Dartmouth happened in 1956."
+    passages = [
+        _passage("The Dartmouth conference occurred in 1956.", index=0),
+        _passage("Artificial intelligence was studied.", index=1),
+    ]
+    calls = []
+
+    ranked = rank_passages(
+        claim,
+        passages,
+        lambda texts: calls.append(texts) or _hash_embed(texts),
+        min_relevance=0,
+    )
+
+    assert ranked
+    assert calls == [[claim, passages[0].text, passages[1].text]]
 
 
 def test_embedding_errors_propagate_as_typed_errors():

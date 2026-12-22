@@ -18,9 +18,11 @@ def synthetic_record(title="Synthetic source"):
 @pytest.fixture(autouse=True)
 def clear_search_cache(monkeypatch):
     cache._SEARCH_CACHE.clear()
+    cache._DOI_ENRICHMENT_CACHE.clear()
     monkeypatch.setattr(cache.settings, "source_cache_enabled", True)
     yield
     cache._SEARCH_CACHE.clear()
+    cache._DOI_ENRICHMENT_CACHE.clear()
 
 
 def test_ttl_cache_hit_and_miss():
@@ -108,6 +110,38 @@ def test_failed_search_is_not_cached():
     for _ in range(2):
         with pytest.raises(SourceUnavailableError):
             cache.cached_search(search, "crossref", "retry me", 5)
+
+    assert len(calls) == 2
+
+
+def test_cached_openalex_doi_lookup_uses_a_sorted_batch_key():
+    calls = []
+
+    def lookup(dois):
+        calls.append(dois)
+        return [synthetic_record("enriched")]
+
+    first = cache.cached_openalex_doi_lookup(
+        lookup, ["10.1234/second", "10.1234/first"]
+    )
+    second = cache.cached_openalex_doi_lookup(
+        lookup, ["10.1234/first", "10.1234/second"]
+    )
+
+    assert first[0].title == second[0].title == "enriched"
+    assert calls == [["10.1234/second", "10.1234/first"]]
+
+
+def test_failed_openalex_doi_lookup_is_not_cached():
+    calls = []
+
+    def lookup(_dois):
+        calls.append(True)
+        raise SourceUnavailableError("openalex", "synthetic failure")
+
+    for _ in range(2):
+        with pytest.raises(SourceUnavailableError):
+            cache.cached_openalex_doi_lookup(lookup, ["10.1234/synthetic"])
 
     assert len(calls) == 2
 

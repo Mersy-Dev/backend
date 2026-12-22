@@ -1,8 +1,11 @@
 from __future__ import annotations
 
 import json
+import logging
+import math
 import re
 import time
+import threading
 import unicodedata
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -14,12 +17,14 @@ from urllib.parse import urlsplit
 import httpx
 
 from ...config import settings
+from ..retrieval_limits import source_request_limiter
 
 SourceApi = Literal["crossref", "openalex", "semantic_scholar", "europe_pmc"]
 MAX_RESPONSE_BYTES = 2 * 1024 * 1024
 MAX_RETRIES = 2
 MAX_RETRY_AFTER_SECONDS = 30
 _TIMEOUT_SECONDS = 10.0
+_REQUEST_DIAGNOSTICS_LOCAL = threading.local()
 _MAX_QUERY_LENGTH = 1000
 _ALLOWED_HOSTS: dict[str, set[str]] = {
     "crossref": {"api.crossref.org"},
@@ -28,6 +33,10 @@ _ALLOWED_HOSTS: dict[str, set[str]] = {
     "europe_pmc": {"www.ebi.ac.uk"},
 }
 _DOI_PATTERN = re.compile(r"10\.\d{4,9}/[-._;()/:A-Z0-9]+\Z", re.IGNORECASE)
+
+# httpx logs full request URLs at INFO, which can contain private keys and
+# claim-derived search text.
+logging.getLogger("httpx").setLevel(logging.WARNING)
 
 
 @dataclass(frozen=True)
@@ -46,16 +55,57 @@ class SourceRecord:
     is_retracted: bool | None = None
     work_type: str | None = None
     also_found_in: list[SourceApi] = field(default_factory=list)
+    is_snippet: bool = False
+    credibility_unknown: bool = False
+    title_match_identity: bool = False
+    snippet_doi_resolved: bool = False
+    snippet_kind: str | None = None
+    snippet_section: str | None = None
 
 
 class SourceUnavailableError(RuntimeError):
     def __init__(
-        self, source_api: SourceApi, reason: str, status_code: int | None = None
+        self,
+        source_api: SourceApi,
+        reason: str,
+        status_code: int | None = None,
+        *,
+        retry_attempted: bool = False,
     ) -> None:
         self.source_api = source_api
         self.reason = reason
         self.status_code = status_code
+        self.retry_attempted = retry_attempted
         super().__init__(f"{source_api} unavailable: {reason}")
+
+
+@dataclass
+class RequestDiagnostics:
+    seconds: float = 0.0
+    attempts: int = 0
+    status_codes: list[int | None] = field(default_factory=list)
+    backoff_seconds: float = 0.0
+
+
+def take_request_diagnostics() -> list[RequestDiagnostics]:
+    diagnostics = getattr(_REQUEST_DIAGNOSTICS_LOCAL, "items", [])
+    _REQUEST_DIAGNOSTICS_LOCAL.items = []
+    return list(diagnostics)
+
+
+def set_request_deadline(deadline_monotonic: float | None) -> None:
+    _REQUEST_DIAGNOSTICS_LOCAL.deadline = deadline_monotonic
+
+
+def clear_request_deadline() -> None:
+    _REQUEST_DIAGNOSTICS_LOCAL.deadline = None
+
+
+def _record_request_diagnostic(diagnostic: RequestDiagnostics, started_at: float) -> None:
+    diagnostic.seconds = time.monotonic() - started_at
+    items = getattr(_REQUEST_DIAGNOSTICS_LOCAL, "items", [])
+    items.append(diagnostic)
+    _REQUEST_DIAGNOSTICS_LOCAL.items = items
 
 
 def sanitize_api_text(value: str, max_length: int) -> str:
@@ -211,8 +261,23 @@ def request_json(
     params: Mapping[str, str | int],
     headers: Mapping[str, str] | None = None,
     before_request: Callable[[], None] | None = None,
+    method: Literal["GET", "POST"] = "GET",
+    json_body: Any = None,
+    max_attempts: int = MAX_RETRIES + 1,
+    timeout_seconds: float = _TIMEOUT_SECONDS,
+    deadline_monotonic: float | None = None,
+    retry_delay_cap_seconds: float | None = None,
+    retry_status_codes: set[int] | None = None,
 ) -> Any:
+    if deadline_monotonic is None:
+        deadline_monotonic = getattr(
+            _REQUEST_DIAGNOSTICS_LOCAL,
+            "deadline",
+            None,
+        )
     _validate_endpoint(source_api, url)
+    if method not in {"GET", "POST"}:
+        raise ValueError("Unsupported HTTP method")
     request_headers: dict[str, str] = {}
     email = settings.contact_email.strip()
     if email and source_api in {"crossref", "openalex"}:
@@ -238,21 +303,76 @@ def request_json(
                 raise ValueError("Invalid request header")
             request_headers[name] = value
 
+    if type(max_attempts) is not int or not 1 <= max_attempts <= MAX_RETRIES + 1:
+        raise SourceUnavailableError(source_api, "invalid retry configuration")
+    if (
+        isinstance(timeout_seconds, bool)
+        or not isinstance(timeout_seconds, (int, float))
+        or not math.isfinite(timeout_seconds)
+        or timeout_seconds <= 0
+    ):
+        raise SourceUnavailableError(source_api, "invalid timeout configuration")
+
+    diagnostic = RequestDiagnostics()
+    started_at = time.monotonic()
     with create_http_client() as client:
+        effective_timeout = timeout_seconds
+        if deadline_monotonic is not None:
+            effective_timeout = min(
+                effective_timeout,
+                max(0.001, deadline_monotonic - time.monotonic()),
+            )
+        client.timeout = httpx.Timeout(float(effective_timeout))
         client.headers.pop("user-agent", None)
-        for attempt in range(MAX_RETRIES + 1):
+        for attempt in range(max_attempts):
             try:
+                if deadline_monotonic is not None:
+                    remaining = deadline_monotonic - time.monotonic()
+                    if remaining <= 0:
+                        raise SourceUnavailableError(source_api, "request deadline exceeded")
+                diagnostic.attempts += 1
+                if deadline_monotonic is None:
+                    source_request_limiter.wait()
+                else:
+                    try:
+                        source_request_limiter.wait(deadline_monotonic)
+                    except TypeError:
+                        source_request_limiter.wait()
                 if before_request is not None:
                     before_request()
                 retry_delay: float | None = None
                 with client.stream(
-                    "GET", url, params=params, headers=request_headers
+                    method,
+                    url,
+                    params=params,
+                    headers=request_headers,
+                    json=json_body,
                 ) as response:
                     status = response.status_code
+                    diagnostic.status_codes.append(status)
+                    if (
+                        source_api == "openalex"
+                        and status in {401, 402, 403, 429}
+                    ):
+                        raise SourceUnavailableError(
+                            source_api, "openalex_budget", status
+                        )
                     if status == 429 or 500 <= status <= 599:
-                        if attempt == MAX_RETRIES:
+                        if (
+                            retry_status_codes is not None
+                            and status not in retry_status_codes
+                        ):
                             raise SourceUnavailableError(
-                                source_api, f"HTTP {status}", status
+                                source_api,
+                                f"HTTP {status}",
+                                status,
+                            )
+                        if attempt == max_attempts - 1:
+                            raise SourceUnavailableError(
+                                source_api,
+                                f"HTTP {status}",
+                                status,
+                                retry_attempted=(attempt > 0),
                             )
                         try:
                             retry_delay = _backoff_seconds(
@@ -262,6 +382,8 @@ def request_json(
                             raise SourceUnavailableError(
                                 source_api, "retry delay exceeds safe limit", status
                             ) from exc
+                        if retry_delay_cap_seconds is not None:
+                            retry_delay = min(retry_delay, retry_delay_cap_seconds)
                     elif not 200 <= status < 300:
                         raise SourceUnavailableError(
                             source_api, f"HTTP {status}", status
@@ -284,19 +406,44 @@ def request_json(
                                 )
                             body.extend(chunk)
                         try:
-                            return json.loads(body)
+                            payload = json.loads(body)
+                            _record_request_diagnostic(diagnostic, started_at)
+                            return payload
                         except (json.JSONDecodeError, UnicodeDecodeError) as exc:
                             raise SourceUnavailableError(
                                 source_api, "invalid JSON response", status
                             ) from exc
                 if retry_delay is not None:
+                    if deadline_monotonic is not None:
+                        remaining = deadline_monotonic - time.monotonic()
+                        if retry_delay > remaining:
+                            raise SourceUnavailableError(
+                                source_api,
+                                "request deadline exceeded",
+                                diagnostic.status_codes[-1] if diagnostic.status_codes else None,
+                            )
+                    diagnostic.backoff_seconds += retry_delay
                     time.sleep(retry_delay)
+            except TimeoutError:
+                _record_request_diagnostic(diagnostic, started_at)
+                raise SourceUnavailableError(
+                    source_api,
+                    "request deadline exceeded",
+                ) from None
             except SourceUnavailableError:
+                _record_request_diagnostic(diagnostic, started_at)
                 raise
             except httpx.RequestError as exc:
-                if attempt == MAX_RETRIES:
+                if attempt == max_attempts - 1:
+                    _record_request_diagnostic(diagnostic, started_at)
                     raise SourceUnavailableError(
                         source_api, "network request failed"
-                    ) from exc
-                time.sleep(0.25 * (2**attempt))
+                    ) from None
+                if retry_status_codes is None:
+                    time.sleep(0.25 * (2**attempt))
+                else:
+                    _record_request_diagnostic(diagnostic, started_at)
+                    raise SourceUnavailableError(
+                        source_api, "network request failed"
+                    ) from None
     raise SourceUnavailableError(source_api, "retry limit exceeded")

@@ -1,0 +1,788 @@
+{
+  "is_accuracy_result": false,
+  "top": 10,
+  "results": [
+    {
+      "claim": "Artificial intelligence became an academic field in 1956 during the Dartmouth Conference.",
+      "notes": "Relevant DOIs reported from the earlier live smoke check.",
+      "relevant_dois": [
+        "10.22989/jsts.2023.23.3.2",
+        "10.1109/mahc.2010.44"
+      ],
+      "queries": [
+        {
+          "source": "crossref",
+          "query": "1956 \"Artificial intelligence\" \"academic field\" \"Dartmouth Conference\"",
+          "limit": 10
+        },
+        {
+          "source": "openalex",
+          "query": "1956 \"Artificial intelligence\" \"academic field\" \"Dartmouth Conference\"",
+          "limit": 10
+        },
+        {
+          "source": "openalex",
+          "query": "Artificial intelligence became an academic field in 1956 during the Dartmouth Conference.",
+          "limit": 10
+        },
+        {
+          "source": "openalex DOI enrichment",
+          "query": "doi:10.1349/ddlp.1311|10.2139/ssrn.5999075|10.1109/mahc.2010.44|10.1097/00001888-200501000-00003|10.5220/0013224100004568|10.63962/piyb4717|10.1515/9783112245958-002|10.1109/yac63405.2024.10598766|10.1097/acm.0b013e3181e956c3|10.4324/9781003473602-4|10.1007/s10961-024-10165-8|10.1007/978-981-95-8212-9_2|10.2139/ssrn.3692805",
+          "limit": 13
+        }
+      ],
+      "per_source_counts": {
+        "crossref": 10,
+        "openalex": 20,
+        "semantic_scholar": 0,
+        "europe_pmc": 0
+      },
+      "work_types": {
+        "crossref": [
+          "book-chapter",
+          "dataset",
+          "journal-article",
+          "preprint",
+          "proceedings"
+        ],
+        "openalex": [
+          "book",
+          "book-chapter",
+          "dataset",
+          "journal-article",
+          "preprint",
+          "proceedings"
+        ]
+      },
+      "sources_queried": [
+        "crossref",
+        "openalex"
+      ],
+      "sources_failed": {},
+      "seconds": 28.003,
+      "candidates": [
+        {
+          "source": "openalex",
+          "rank": 1,
+          "title": "Recent trends in artificial intelligence and its applications",
+          "year": 2024,
+          "doi": "10.5281/zenodo.25003606",
+          "title_only": false,
+          "relevance": 0.8117
+        },
+        {
+          "source": "openalex",
+          "rank": 2,
+          "title": "Recent trends in artificial intelligence and its applications",
+          "year": 2024,
+          "doi": "10.5281/zenodo.25003606",
+          "title_only": false,
+          "relevance": 0.7655
+        },
+        {
+          "source": "crossref",
+          "rank": 3,
+          "title": "Cybernetics, Automata Studies, and the Dartmouth Conference on Artificial Intelligence",
+          "year": 2011,
+          "doi": "10.1109/mahc.2010.44",
+          "title_only": false,
+          "relevance": 0.6773
+        },
+        {
+          "source": "openalex",
+          "rank": 4,
+          "title": "Recent trends in artificial intelligence and its applications",
+          "year": 2024,
+          "doi": "10.5281/zenodo.25003606",
+          "title_only": false,
+          "relevance": 0.5747
+        },
+        {
+          "source": "openalex",
+          "rank": 5,
+          "title": "Leadership in the age of artificial intelligence",
+          "year": 2025,
+          "doi": "10.15295/bmij.v13i4.2660",
+          "title_only": false,
+          "relevance": 0.5735
+        },
+        {
+          "source": "openalex",
+          "rank": 6,
+          "title": "Histories of artificial intelligence: a genealogy of power",
+          "year": 2023,
+          "doi": "10.1017/bjt.2023.15",
+          "title_only": false,
+          "relevance": 0.5723
+        },
+        {
+          "source": "openalex",
+          "rank": 7,
+          "title": "Building the Second Mind: 1956 and the Origins of Artificial Intelligence Computing",
+          "year": 2013,
+          "doi": null,
+          "title_only": false,
+          "relevance": 0.5565
+        },
+        {
+          "source": "openalex",
+          "rank": 8,
+          "title": "Leadership in the age of artificial intelligence",
+          "year": 2025,
+          "doi": "10.15295/bmij.v13i4.2660",
+          "title_only": false,
+          "relevance": 0.5206
+        },
+        {
+          "source": "openalex",
+          "rank": 9,
+          "title": "Building the Second Mind: 1956 and the Origins of Artificial Intelligence Computing",
+          "year": 2013,
+          "doi": null,
+          "title_only": false,
+          "relevance": 0.4976
+        },
+        {
+          "source": "openalex",
+          "rank": 10,
+          "title": "Recent trends in artificial intelligence and its applications",
+          "year": 2024,
+          "doi": "10.5281/zenodo.25003606",
+          "title_only": false,
+          "relevance": 0.4782
+        }
+      ],
+      "relevant_ranks": {
+        "10.22989/jsts.2023.23.3.2": null,
+        "10.1109/mahc.2010.44": 3
+      },
+      "any_relevant_in_top_5": true
+    },
+    {
+      "claim": "Alan Turing introduced the term Artificial Intelligence.",
+      "notes": "TO LABEL BY HAND",
+      "relevant_dois": [],
+      "queries": [
+        {
+          "source": "crossref",
+          "query": "\"Alan Turing\" \"Artificial Intelligence\" term",
+          "limit": 10
+        },
+        {
+          "source": "openalex",
+          "query": "\"Alan Turing\" \"Artificial Intelligence\" term",
+          "limit": 10
+        },
+        {
+          "source": "openalex",
+          "query": "Alan Turing introduced the term Artificial Intelligence.",
+          "limit": 10
+        },
+        {
+          "source": "openalex DOI enrichment",
+          "query": "doi:10.1515/9780295800004-004|10.3233/aic-130579|10.1007/978-3-662-05642-4_13|10.1007/978-3-642-29694-9_3|10.1007/978-3-642-29694-9_8|10.1007/978-3-642-29694-9|10.1007/978-3-642-29694-9_1|10.1007/978-3-642-29694-9_9|10.1007/978-3-658-38474-6_2|10.1016/j.jtha.2023.01.026|10.1007/978-1-4471-2359-0_15",
+          "limit": 11
+        }
+      ],
+      "per_source_counts": {
+        "crossref": 10,
+        "openalex": 20,
+        "semantic_scholar": 0,
+        "europe_pmc": 0
+      },
+      "work_types": {
+        "crossref": [
+          "book",
+          "book-chapter",
+          "journal-article"
+        ],
+        "openalex": [
+          "book",
+          "book-chapter",
+          "dissertation",
+          "journal-article",
+          "other",
+          "proceedings"
+        ]
+      },
+      "sources_queried": [
+        "crossref",
+        "openalex"
+      ],
+      "sources_failed": {},
+      "seconds": 12.336,
+      "candidates": [
+        {
+          "source": "openalex",
+          "rank": 1,
+          "title": "Artificial Intelligence (AI) in medicine as a strategic valuable tool",
+          "year": 2021,
+          "doi": "10.11604/pamj.2021.38.184.28197",
+          "title_only": false,
+          "relevance": 0.8657
+        },
+        {
+          "source": "openalex",
+          "rank": 2,
+          "title": "Artificial Intelligence: Definition, Origin and Evolution",
+          "year": 2025,
+          "doi": "10.4337/9781035345861.00008",
+          "title_only": false,
+          "relevance": 0.7716
+        },
+        {
+          "source": "openalex",
+          "rank": 3,
+          "title": "Artificial Intelligence: Definition, Origin and Evolution",
+          "year": 2025,
+          "doi": "10.4337/9781035345861.00008",
+          "title_only": false,
+          "relevance": 0.7212
+        },
+        {
+          "source": "crossref",
+          "rank": 4,
+          "title": "Alan Turing: Artificial intelligence as human self‐knowledge",
+          "year": 2015,
+          "doi": "10.1111/1467-8322.12209",
+          "title_only": false,
+          "relevance": 0.7176
+        },
+        {
+          "source": "openalex",
+          "rank": 5,
+          "title": "Alan Turing, Turing Machines and Stronger",
+          "year": 2013,
+          "doi": null,
+          "title_only": false,
+          "relevance": 0.7159
+        },
+        {
+          "source": "openalex",
+          "rank": 6,
+          "title": "Alan Turing creator of Artificial Languages",
+          "year": 2012,
+          "doi": "10.13130/2037-4550/2385",
+          "title_only": false,
+          "relevance": 0.6978
+        },
+        {
+          "source": "openalex",
+          "rank": 7,
+          "title": "Artificial intelligence from Alan Turing to today and beyond: Perspectives for education",
+          "year": 2026,
+          "doi": "10.5937/itro26003s",
+          "title_only": false,
+          "relevance": 0.6839
+        },
+        {
+          "source": "openalex",
+          "rank": 8,
+          "title": "Histories of artificial intelligence: a genealogy of power",
+          "year": 2023,
+          "doi": "10.1017/bjt.2023.15",
+          "title_only": false,
+          "relevance": 0.6828
+        },
+        {
+          "source": "openalex",
+          "rank": 9,
+          "title": "Alan Turing creator of Artificial Languages",
+          "year": 2012,
+          "doi": "10.13130/2037-4550/2385",
+          "title_only": false,
+          "relevance": 0.6807
+        },
+        {
+          "source": "openalex",
+          "rank": 10,
+          "title": "Robots and AI at work: the prospects for singularity",
+          "year": 2018,
+          "doi": "10.1111/ntwe.12124",
+          "title_only": false,
+          "relevance": 0.6694
+        }
+      ],
+      "relevant_ranks": {},
+      "any_relevant_in_top_5": false
+    },
+    {
+      "claim": "Indigenous languages like Yoruba, which are spoken by more than 40 million people in the southwestern part of Nigeria, are hardly supported with these systems.",
+      "notes": "TO LABEL BY HAND",
+      "relevant_dois": [],
+      "queries": [
+        {
+          "source": "crossref",
+          "query": "Yoruba Nigeria \"40 million\" \"Indigenous languages\" people systems",
+          "limit": 10
+        },
+        {
+          "source": "openalex",
+          "query": "Yoruba Nigeria \"40 million\" \"Indigenous languages\" people systems",
+          "limit": 10
+        },
+        {
+          "source": "openalex",
+          "query": "Indigenous languages like Yoruba, which are spoken by more than 40 million people in the southwestern part of Nigeria, are hardly supported with these systems.",
+          "limit": 10
+        },
+        {
+          "source": "openalex DOI enrichment",
+          "query": "doi:10.5040/9798216500605.ch12|10.32690/56.7|10.5901/jesr.2013.v3n2p149|10.20431/2456-0596.0602003|10.1017/9781108979160.006|10.1007/bf00115115",
+          "limit": 6
+        }
+      ],
+      "per_source_counts": {
+        "crossref": 10,
+        "openalex": 20,
+        "semantic_scholar": 0,
+        "europe_pmc": 0
+      },
+      "work_types": {
+        "crossref": [
+          "book-chapter",
+          "journal-article",
+          "other",
+          "preprint"
+        ],
+        "openalex": [
+          "book",
+          "book-chapter",
+          "dissertation",
+          "journal-article"
+        ]
+      },
+      "sources_queried": [
+        "crossref",
+        "openalex"
+      ],
+      "sources_failed": {},
+      "seconds": 16.39,
+      "candidates": [
+        {
+          "source": "openalex",
+          "rank": 1,
+          "title": "PROMOTING Yorùbá LANGUAGE LITERACY IN GENERAL STUDIES CURRICULUM: STRATEGIES AND IMPACTS",
+          "year": 2026,
+          "doi": null,
+          "title_only": false,
+          "relevance": 0.5223
+        },
+        {
+          "source": "openalex",
+          "rank": 2,
+          "title": "PROMOTING Yorùbá LANGUAGE LITERACY IN GENERAL STUDIES CURRICULUM: STRATEGIES AND IMPACTS",
+          "year": 2026,
+          "doi": null,
+          "title_only": false,
+          "relevance": 0.5138
+        },
+        {
+          "source": "openalex",
+          "rank": 3,
+          "title": "A Jurilinguistic Analysis of Proverbs as a Concept of Justice Among the Yoruba",
+          "year": 2021,
+          "doi": "10.17507/jltr.1205.23",
+          "title_only": false,
+          "relevance": 0.4991
+        },
+        {
+          "source": "openalex",
+          "rank": 4,
+          "title": "Enhancing Yorùbá Language Education with Technology",
+          "year": 2025,
+          "doi": null,
+          "title_only": false,
+          "relevance": 0.4982
+        },
+        {
+          "source": "openalex",
+          "rank": 5,
+          "title": "Awakening Climatic Action: Leveraging Yoruba Language and Culture for Climate Change Education and Awareness in Nigeria",
+          "year": 2026,
+          "doi": null,
+          "title_only": false,
+          "relevance": 0.4951
+        },
+        {
+          "source": "openalex",
+          "rank": 6,
+          "title": "The Role of Yoruba Language in Environmental Management: A Focus on Climate Change Communication",
+          "year": 2025,
+          "doi": "10.68058/uilspace-6",
+          "title_only": false,
+          "relevance": 0.4865
+        },
+        {
+          "source": "openalex",
+          "rank": 7,
+          "title": "The Role of Yoruba Language in Environmental Management: A Focus on Climate Change Communication",
+          "year": 2025,
+          "doi": "10.68058/uilspace-6",
+          "title_only": false,
+          "relevance": 0.4829
+        },
+        {
+          "source": "openalex",
+          "rank": 8,
+          "title": "Utilitarian Pleasures: Print Culture and the Development of a Reading Public in Southwestern Nigeria",
+          "year": 2013,
+          "doi": null,
+          "title_only": false,
+          "relevance": 0.4819
+        },
+        {
+          "source": "openalex",
+          "rank": 9,
+          "title": "English Language, Globalisation and the Future of the Nigerian Indigenous Languages",
+          "year": 2020,
+          "doi": "10.19044/esj.2020.v16n14p38",
+          "title_only": false,
+          "relevance": 0.477
+        },
+        {
+          "source": "openalex",
+          "rank": 10,
+          "title": "Radio Broadcast and Indigenous Language Development in Nigeria: Contributions of the Radio Service of BRTV Maiduguri Toward the Promotion of Kanuri Language",
+          "year": 2021,
+          "doi": "10.7176/nmmc/99-01",
+          "title_only": false,
+          "relevance": 0.4755
+        }
+      ],
+      "relevant_ranks": {},
+      "any_relevant_in_top_5": false
+    },
+    {
+      "claim": "Malaria awareness campaigns in Nigeria are more effective when delivered in local languages.",
+      "notes": "TO LABEL BY HAND",
+      "relevant_dois": [],
+      "queries": [
+        {
+          "source": "crossref",
+          "query": "Malaria Nigeria \"Malaria awareness campaigns\" \"local languages\"",
+          "limit": 10
+        },
+        {
+          "source": "openalex",
+          "query": "Malaria Nigeria \"Malaria awareness campaigns\" \"local languages\"",
+          "limit": 10
+        },
+        {
+          "source": "openalex",
+          "query": "Malaria awareness campaigns in Nigeria are more effective when delivered in local languages.",
+          "limit": 10
+        },
+        {
+          "source": "europe_pmc",
+          "query": "Malaria Nigeria \"Malaria awareness campaigns\" \"local languages\"",
+          "limit": 10
+        },
+        {
+          "source": "openalex DOI enrichment",
+          "query": "doi:10.5772/intechopen.83554",
+          "limit": 1
+        }
+      ],
+      "per_source_counts": {
+        "crossref": 10,
+        "openalex": 17,
+        "semantic_scholar": 0,
+        "europe_pmc": 0
+      },
+      "work_types": {
+        "crossref": [
+          "book-chapter",
+          "journal-article",
+          "preprint"
+        ],
+        "openalex": [
+          "book-chapter",
+          "journal-article",
+          "report"
+        ]
+      },
+      "sources_queried": [
+        "crossref",
+        "openalex",
+        "europe_pmc"
+      ],
+      "sources_failed": {},
+      "seconds": 20.981,
+      "candidates": [
+        {
+          "source": "openalex",
+          "rank": 1,
+          "title": "ASSESSMENT OF HEALTH EDUCATION STRATEGY ON MALARIA PREVENTION AND PRACTICES AMONG HOUSEHOLD DWELLERS IN KANO METROPOLIS, NIGERIA",
+          "year": 2026,
+          "doi": "10.70382/caijarss.v12i2.055",
+          "title_only": false,
+          "relevance": 0.645
+        },
+        {
+          "source": "openalex",
+          "rank": 2,
+          "title": "TREATMENT COMPLIANCE AND HEALTH-SEEKING BEHAVIOUR AS CORRELATES OF MALARIA PREVENTION AND PRACTICES AMONG HOUSEHOLD DWELLERS IN KANO, NIGERIA",
+          "year": 2026,
+          "doi": "10.70382/caijbhr.v12i3.017",
+          "title_only": false,
+          "relevance": 0.6313
+        },
+        {
+          "source": "openalex",
+          "rank": 3,
+          "title": "Facilitators and barriers to seasonal malaria chemoprevention (SMC) uptake in Nigeria: a qualitative approach",
+          "year": 2023,
+          "doi": "10.1186/s12936-023-04547-w",
+          "title_only": false,
+          "relevance": 0.6136
+        },
+        {
+          "source": "openalex",
+          "rank": 4,
+          "title": "Severe malaria intervention status in Nigeria: workshop meeting report",
+          "year": 2024,
+          "doi": "10.1186/s12936-024-05001-1",
+          "title_only": false,
+          "relevance": 0.6135
+        },
+        {
+          "source": "openalex",
+          "rank": 5,
+          "title": "THE EFFECTIVENESS OF RADIO CAMPAIGNS ON PREVENTION OF MALARIA AMONG UNDER- FIVE CHILDREN IN OSUN STATE",
+          "year": 2024,
+          "doi": null,
+          "title_only": false,
+          "relevance": 0.6094
+        },
+        {
+          "source": "openalex",
+          "rank": 6,
+          "title": "ASSESSMENT OF HEALTH EDUCATION STRATEGY ON MALARIA PREVENTION AND PRACTICES AMONG HOUSEHOLD DWELLERS IN KANO METROPOLIS, NIGERIA",
+          "year": 2026,
+          "doi": "10.70382/caijarss.v12i2.055",
+          "title_only": false,
+          "relevance": 0.6075
+        },
+        {
+          "source": "openalex",
+          "rank": 7,
+          "title": "THE EFFECTIVENESS OF RADIO CAMPAIGNS ON PREVENTION OF MALARIA AMONG UNDER- FIVE CHILDREN IN OSUN STATE",
+          "year": 2024,
+          "doi": null,
+          "title_only": false,
+          "relevance": 0.6039
+        },
+        {
+          "source": "crossref",
+          "rank": 8,
+          "title": "Malaria Vaccine Implementation in Nigeria: Feasibility and Awareness",
+          "year": 2026,
+          "doi": "10.56201/jbgr.vol.12.no7.2026.pg41.49",
+          "title_only": false,
+          "relevance": 0.6019
+        },
+        {
+          "source": "crossref",
+          "rank": 9,
+          "title": "Awareness and acceptability of malaria vaccine among caregivers of under-5 children in Northern Nigeria",
+          "year": 2023,
+          "doi": "10.1186/s12936-023-04768-z",
+          "title_only": false,
+          "relevance": 0.5987
+        },
+        {
+          "source": "openalex",
+          "rank": 10,
+          "title": "Health Education Campaign to Improve Malaria Knowledge, Prevention, and Treatment Behaviors in Rural East Nusa Tenggara Province, Indonesia: Protocol for a Cluster-Assigned Quasi-Experimental Study",
+          "year": 2025,
+          "doi": "10.2196/66982",
+          "title_only": false,
+          "relevance": 0.5968
+        }
+      ],
+      "relevant_ranks": {},
+      "any_relevant_in_top_5": false
+    },
+    {
+      "claim": "Most digital health information portals are monolingual and available only in English.",
+      "notes": "TO LABEL BY HAND",
+      "relevant_dois": [],
+      "queries": [
+        {
+          "source": "crossref",
+          "query": "\"digital health information portals\" English",
+          "limit": 10
+        },
+        {
+          "source": "openalex",
+          "query": "\"digital health information portals\" English",
+          "limit": 10
+        },
+        {
+          "source": "openalex",
+          "query": "Most digital health information portals are monolingual and available only in English.",
+          "limit": 10
+        },
+        {
+          "source": "europe_pmc",
+          "query": "\"digital health information portals\" English",
+          "limit": 10
+        },
+        {
+          "source": "openalex DOI enrichment",
+          "query": "doi:10.1007/978-1-4020-2079-7_7|10.1108/00220410510598634|10.5220/0001289300980105|10.1201/9780429442377-9|10.4324/9780080509860-11|10.29085/9781856048644.008|10.1571/psgp09-11-14cc|10.52416/ijetikm|10.1007/s40615-020-00931-3|10.2139/ssrn.309841",
+          "limit": 10
+        }
+      ],
+      "per_source_counts": {
+        "crossref": 10,
+        "openalex": 11,
+        "semantic_scholar": 0,
+        "europe_pmc": 0
+      },
+      "work_types": {
+        "crossref": [
+          "book-chapter",
+          "journal-article",
+          "other",
+          "proceedings",
+          "report"
+        ],
+        "openalex": [
+          "book-chapter",
+          "dissertation",
+          "journal-article",
+          "other",
+          "preprint",
+          "proceedings",
+          "report"
+        ]
+      },
+      "sources_queried": [
+        "crossref",
+        "openalex",
+        "europe_pmc"
+      ],
+      "sources_failed": {},
+      "seconds": 13.475,
+      "candidates": [
+        {
+          "source": "openalex",
+          "rank": 1,
+          "title": "Lower Use of and Potential Barriers to Using Patient Portals Among Limited English Proficient Latino and Chinese American Adults: A Health Techquity Concern",
+          "year": 2025,
+          "doi": "10.7812/tpp/24.119",
+          "title_only": false,
+          "relevance": 0.5744
+        },
+        {
+          "source": "openalex",
+          "rank": 2,
+          "title": "Using Language Technology to Mediate Medical Information on Health Portals : User Studies and Experiments",
+          "year": 2018,
+          "doi": null,
+          "title_only": false,
+          "relevance": 0.5688
+        },
+        {
+          "source": "openalex",
+          "rank": 3,
+          "title": "Lower Use of and Potential Barriers to Using Patient Portals Among Limited English Proficient Latino and Chinese American Adults: A Health Techquity Concern",
+          "year": 2025,
+          "doi": "10.7812/tpp/24.119",
+          "title_only": false,
+          "relevance": 0.5593
+        },
+        {
+          "source": "openalex",
+          "rank": 4,
+          "title": "Using Language Technology to Mediate Medical Information on Health Portals : User Studies and Experiments",
+          "year": 2018,
+          "doi": null,
+          "title_only": false,
+          "relevance": 0.5295
+        },
+        {
+          "source": "openalex",
+          "rank": 5,
+          "title": "Lower Use of and Potential Barriers to Using Patient Portals Among Limited English Proficient Latino and Chinese American Adults: A Health Techquity Concern",
+          "year": 2025,
+          "doi": "10.7812/tpp/24.119",
+          "title_only": false,
+          "relevance": 0.5009
+        },
+        {
+          "source": "openalex",
+          "rank": 6,
+          "title": "Using Language Technology to Mediate Medical Information on Health Portals : User Studies and Experiments",
+          "year": 2018,
+          "doi": null,
+          "title_only": false,
+          "relevance": 0.4962
+        },
+        {
+          "source": "openalex",
+          "rank": 7,
+          "title": "Using Language Technology to Mediate Medical Information on Health Portals : User Studies and Experiments",
+          "year": 2018,
+          "doi": null,
+          "title_only": false,
+          "relevance": 0.4748
+        },
+        {
+          "source": "openalex",
+          "rank": 8,
+          "title": "Using Language Technology to Mediate Medical Information on Health Portals : User Studies and Experiments",
+          "year": 2018,
+          "doi": null,
+          "title_only": false,
+          "relevance": 0.4391
+        },
+        {
+          "source": "openalex",
+          "rank": 9,
+          "title": "Using Language Technology to Mediate Medical Information on Health Portals : User Studies and Experiments",
+          "year": 2018,
+          "doi": null,
+          "title_only": false,
+          "relevance": 0.4037
+        },
+        {
+          "source": "crossref",
+          "rank": 10,
+          "title": "Assisting Users Seeking Medical Information through Government Portals",
+          "year": 2007,
+          "doi": "10.4018/978-1-59140-789-8.ch015",
+          "title_only": false,
+          "relevance": 0.399
+        }
+      ],
+      "relevant_ranks": {},
+      "any_relevant_in_top_5": false
+    }
+  ],
+  "distinct_work_types": {
+    "openalex": [
+      "book",
+      "book-chapter",
+      "dataset",
+      "dissertation",
+      "journal-article",
+      "other",
+      "preprint",
+      "proceedings",
+      "report"
+    ],
+    "crossref": [
+      "book",
+      "book-chapter",
+      "dataset",
+      "journal-article",
+      "other",
+      "preprint",
+      "proceedings",
+      "report"
+    ]
+  }
+}

@@ -1,8 +1,10 @@
 from __future__ import annotations
 
+import logging
 import threading
 import time
 from collections.abc import Callable
+from dataclasses import replace
 from typing import Any
 
 from ...config import settings
@@ -18,12 +20,22 @@ from .base import (
 )
 
 SEMANTIC_SCHOLAR_SEARCH_URL = "https://api.semanticscholar.org/graph/v1/paper/search"
+SEMANTIC_SCHOLAR_SNIPPET_URL = (
+    "https://api.semanticscholar.org/graph/v1/snippet/search"
+)
+SEMANTIC_SCHOLAR_PAPER_BATCH_URL = (
+    "https://api.semanticscholar.org/graph/v1/paper/batch"
+)
 _FIELDS = (
     "title,abstract,year,authors,venue,externalIds,citationCount,url,"
     "publicationTypes"
 )
+_SNIPPET_FIELDS = "snippet.text"
+_SNIPPET_METADATA_FIELDS = "corpusId,externalIds,year,venue,citationCount,url"
 _TITLE_LIMIT = 500
 _ABSTRACT_LIMIT = 5000
+_SNIPPET_LIMIT = 10_000
+logger = logging.getLogger(__name__)
 
 
 class RequestThrottle:
@@ -41,6 +53,8 @@ class RequestThrottle:
         self._sleep = sleep
         self._next_request_at = 0.0
         self._lock = threading.Lock()
+        self.wait_seconds = 0.0
+        self.requests_waited = 0
 
     def wait(self) -> None:
         with self._lock:
@@ -48,6 +62,8 @@ class RequestThrottle:
             delay = self._next_request_at - now
             if delay > 0:
                 self._sleep(delay)
+                self.wait_seconds += delay
+                self.requests_waited += 1
                 now = self._clock()
             self._next_request_at = now + self._interval_seconds
 
@@ -147,6 +163,217 @@ def _results(payload: Any) -> list[Any]:
     return payload["data"]
 
 
+def _parse_snippet(item: Any) -> SourceRecord | None:
+    if not isinstance(item, dict):
+        return None
+    paper = item.get("paper")
+    snippet = item.get("snippet")
+    if not isinstance(paper, dict) or not isinstance(snippet, dict):
+        return None
+    corpus_id = paper.get("corpusId")
+    paper_id = paper.get("paperId")
+    external_ids = paper.get("externalIds")
+    if not isinstance(external_ids, dict):
+        external_ids = {}
+    doi = normalize_api_doi(external_ids.get("DOI"))
+    external_id = (
+        f"CorpusId:{corpus_id}"
+        if type(corpus_id) is int and corpus_id > 0
+        else optional_api_text(paper_id, 500)
+        or doi
+        or "semantic-scholar-snippet"
+    )
+    title = optional_api_text(paper.get("title"), _TITLE_LIMIT)
+    text = snippet.get("text")
+    if title is None or not isinstance(text, str):
+        return None
+    abstract = sanitize_api_text(text, _SNIPPET_LIMIT)
+    if not abstract:
+        return None
+
+    snippet_kind = optional_api_text(snippet.get("kind"), 200)
+    snippet_section = optional_api_text(snippet.get("section"), 500)
+
+    authors: list[str] = []
+    author_values = paper.get("authors")
+    if isinstance(author_values, list):
+        for author in author_values:
+            if not isinstance(author, dict):
+                continue
+            name = optional_api_text(author.get("name"), 200)
+            if name:
+                authors.append(name)
+    return SourceRecord(
+        source_api="semantic_scholar",
+        external_id=external_id,
+        title=title,
+        authors=authors,
+        abstract=abstract,
+        doi=doi,
+        is_retracted=None,
+        work_type="unknown",
+        is_snippet=True,
+        snippet_doi_resolved=doi is not None,
+        snippet_kind=snippet_kind,
+        snippet_section=snippet_section,
+    )
+
+
+def search_snippets(query: str, limit: int = 5) -> list[SourceRecord]:
+    clean_query, clean_limit = validate_search_args(query, limit)
+    payload = request_json(
+        "semantic_scholar",
+        SEMANTIC_SCHOLAR_SNIPPET_URL,
+        params={
+            "query": clean_query,
+            "limit": clean_limit,
+            "fields": _SNIPPET_FIELDS,
+        },
+        headers=_api_headers(),
+        before_request=_REQUEST_THROTTLE.wait,
+        max_attempts=2,
+        timeout_seconds=1.5,
+        retry_delay_cap_seconds=2.0,
+        retry_status_codes={429},
+    )
+    records = [_parse_snippet(item) for item in _results(payload)]
+    return [record for record in records if record is not None][:clean_limit]
+
+
+def _lookup_snippet_metadata(
+    corpus_ids: list[int],
+) -> dict[int, dict[str, Any]]:
+    if not corpus_ids:
+        return {}
+    payload = request_json(
+        "semantic_scholar",
+        SEMANTIC_SCHOLAR_PAPER_BATCH_URL,
+        params={"fields": _SNIPPET_METADATA_FIELDS},
+        headers=_api_headers(),
+        before_request=_REQUEST_THROTTLE.wait,
+        method="POST",
+        json_body={
+            "ids": [f"CorpusId:{corpus_id}" for corpus_id in corpus_ids]
+        },
+        max_attempts=2,
+        timeout_seconds=1.5,
+        retry_delay_cap_seconds=2.0,
+        retry_status_codes={429},
+    )
+    if not isinstance(payload, list):
+        raise SourceUnavailableError("semantic_scholar", "invalid response shape")
+
+    metadata: dict[int, dict[str, Any]] = {}
+    for item in payload:
+        if not isinstance(item, dict):
+            continue
+        corpus_id = item.get("corpusId")
+        if type(corpus_id) is not int or corpus_id not in corpus_ids:
+            continue
+        external_ids = item.get("externalIds")
+        if not isinstance(external_ids, dict):
+            external_ids = {}
+        year = item.get("year")
+        if type(year) is not int:
+            year = None
+        citation_count = item.get("citationCount")
+        if type(citation_count) is not int or citation_count < 0:
+            citation_count = None
+        metadata[corpus_id] = {
+            "doi": normalize_api_doi(external_ids.get("DOI")),
+            "year": year,
+            "venue": optional_api_text(item.get("venue"), 500),
+            "cited_by_count": citation_count,
+            "url": safe_https_url(item.get("url")),
+        }
+    return metadata
+
+
+def _with_snippet_metadata(
+    record: SourceRecord, metadata: dict[str, Any] | None
+) -> SourceRecord:
+    if metadata is None:
+        return replace(record, credibility_unknown=True)
+    doi = metadata["doi"]
+    return replace(
+        record,
+        doi=doi,
+        year=metadata["year"],
+        venue=metadata["venue"],
+        cited_by_count=metadata["cited_by_count"],
+        url=metadata["url"],
+        credibility_unknown=False,
+        snippet_doi_resolved=doi is not None,
+    )
+
+
+def search_with_snippets(query: str, limit: int = 5) -> list[SourceRecord]:
+    clean_query, clean_limit = validate_search_args(query, limit)
+    key_configured = bool(settings.semantic_scholar_api_key.strip())
+    if not key_configured:
+        return []
+    paper_records: list[SourceRecord] = []
+    paper_error: SourceUnavailableError | None = None
+    if settings.semantic_scholar_api_key.strip():
+        try:
+            paper_records = search(clean_query, clean_limit)
+        except SourceUnavailableError as error:
+            paper_error = error
+            logger.warning(
+                "Semantic Scholar paper search failed (%s)",
+                type(error).__name__,
+            )
+
+    try:
+        snippets = search_snippets(clean_query, clean_limit)
+    except SourceUnavailableError as error:
+        logger.warning(
+            "Semantic Scholar snippet search failed (%s)",
+            type(error).__name__,
+        )
+        if paper_records:
+            return paper_records
+        if paper_error is not None:
+            raise paper_error
+        raise
+
+    if not snippets:
+        return paper_records
+    corpus_ids = list(
+        dict.fromkeys(
+            int(record.external_id.partition(":")[2])
+            for record in snippets
+            if record.external_id.startswith("CorpusId:")
+            and record.external_id.partition(":")[2].isdigit()
+        )
+    )
+    try:
+        metadata_by_id = _lookup_snippet_metadata(corpus_ids)
+    except SourceUnavailableError as error:
+        logger.warning(
+            "Semantic Scholar snippet metadata lookup failed (%s)",
+            type(error).__name__,
+        )
+        metadata_by_id = {}
+
+    enriched_snippets = []
+    for record in snippets:
+        suffix = record.external_id.partition(":")[2]
+        metadata = (
+            metadata_by_id.get(int(suffix))
+            if record.external_id.startswith("CorpusId:")
+            and suffix.isdigit()
+            else None
+        )
+        if metadata is None:
+            enriched_snippets.append(
+                replace(record, credibility_unknown=True)
+            )
+        else:
+            enriched_snippets.append(_with_snippet_metadata(record, metadata))
+    return [*paper_records, *enriched_snippets]
+
+
 def search(query: str, limit: int = 5) -> list[SourceRecord]:
     clean_query, clean_limit = validate_search_args(query, limit)
     params: dict[str, str | int] = {
@@ -160,6 +387,10 @@ def search(query: str, limit: int = 5) -> list[SourceRecord]:
         params=params,
         headers=_api_headers(),
         before_request=_REQUEST_THROTTLE.wait,
+        max_attempts=2,
+        timeout_seconds=1.5,
+        retry_delay_cap_seconds=2.0,
+        retry_status_codes={429},
     )
     records = [_parse_item(item) for item in _results(payload)]
     return [record for record in records if record is not None][:clean_limit]

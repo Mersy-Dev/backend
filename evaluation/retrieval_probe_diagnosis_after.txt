@@ -1,0 +1,121 @@
+﻿MANUAL RETRIEVAL DIAGNOSIS - real external APIs; not an accuracy result.
+System.Management.Automation.RemoteException
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]
+Loading weights:  60%|######    | 62/103 [00:00<00:00, 615.15it/s]
+Loading weights: 100%|##########| 103/103 [00:00<00:00, 973.78it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Session embedding warm-up=21.222s
+
+CLAIM #1
+Source query results (query text omitted):
+  crossref/keyword: results=0; labelled_DOI=none; cache=miss; seconds=8.282
+  crossref/generic: results=10; labelled_DOI=10.1109/mahc.2010.44; cache=miss; seconds=9.265
+  crossref/natural: results=0; labelled_DOI=none; cache=miss; seconds=4.209
+  openalex/keyword: results=10; labelled_DOI=none; cache=miss; seconds=5.562
+  openalex/generic: results=10; labelled_DOI=none; cache=miss; seconds=5.678
+  openalex/natural: results=10; labelled_DOI=none; cache=miss; seconds=2.486
+Raw returned titles for Dartmouth claim (first 10 per source):
+  crossref:
+    Dartmouth Winter Carnival, Feb. 6-7
+    "We Propose That a 2-Month, 10-Man Study of Artificial Intelligence Be Carried Out During the Summer of 1956 at Dartmouth College” - A (Different Kind of) History of AI
+    Cybernetics, Automata Studies, and the Dartmouth Conference on Artificial Intelligence
+    Dartmouth Medical School
+    Research on the Application of Artificial Intelligence in the Financial Field
+    AI as a socratic dialogue partner: A conceptual discussion on generative artificial intelligence as a cognitive scaffold for academic enquiry
+    11Chapter 1 “We propose that a 2-month, 10-man study of artificial intelligence be carried out during the summer of 1956 at Dartmouth College” – A (different kind of) history of AI
+    Application Analysis of Generative Artificial Intelligence in The field of Open Source Intelligence
+    Dartmouth Medical School
+    Philosophies of Artificial Intelligence
+  openalex:
+    Rise of Artificial Intelligence in Business and Industry
+    Artificial Intelligence (AI) or Intelligence Augmentation (IA): What Is the Future?
+    Industry 4.0 in Finance: The Impact of Artificial Intelligence (AI) on Digital Financial Inclusion
+    Artificial intelligence in the water domain: Opportunities for responsible use
+    Leadership in the age of artificial intelligence
+    Entrepreneurship and artificial intelligence: a bibliometric analysis
+    Artificial intelligence in international business
+    Robotics and Automation with Artificial Intelligence: Improving Efficiency and Quality
+    Emotions and Artificial Intelligence
+    PHILOSOPHY OF ARTIFICIAL INTELLIGENCE
+  semantic_scholar:
+  europe_pmc:
+  DOI 10.22989/jsts.2023.23.3.2: returned by none
+    merged=False; abstract_present=False; passages_extracted=0; title_only_passages=0
+    stage=never returned by any source
+  DOI 10.1109/mahc.2010.44: returned by crossref/generic
+    merged=True; abstract_present=False; passages_extracted=1; title_only_passages=1
+    best_passage_relevance=0.2676; pre_cut_work_rank=not in ranked work list; passage_disposition=below_min_relevance
+    stage=below min_relevance
+Stage timings (seconds):
+  query_building=2.935
+  source_search_sum=35.482 (parallel calls overlap; see per-query timings above)
+  enrichment=0.000
+  passage_extraction=1.551
+  embedding=warm call=9.935s; ranking_excluding_embedding=2.901
+  total=27.112
+
+CLAIM #2
+Source query results (query text omitted):
+  crossref/keyword: results=0; labelled_DOI=none; cache=miss; seconds=8.303
+  crossref/generic: results=10; labelled_DOI=none; cache=miss; seconds=11.019
+  crossref/natural: results=0; labelled_DOI=none; cache=miss; seconds=3.903
+  openalex/keyword: results=10; labelled_DOI=none; cache=miss; seconds=5.455
+  openalex/generic: results=10; labelled_DOI=none; cache=miss; seconds=5.241
+  openalex/natural: results=10; labelled_DOI=none; cache=miss; seconds=2.316
+Stage timings (seconds):
+  query_building=2.947
+  source_search_sum=36.237 (parallel calls overlap; see per-query timings above)
+  enrichment=0.000
+  passage_extraction=2.563
+  embedding=warm call=15.247s; ranking_excluding_embedding=3.720
+  total=35.537
+
+CLAIM #3
+Source query results (query text omitted):
+  crossref/keyword: results=0; labelled_DOI=none; cache=miss; seconds=8.282
+  crossref/generic: results=0; labelled_DOI=none; cache=miss; seconds=8.266
+  crossref/natural: results=10; labelled_DOI=none; cache=miss; seconds=6.117
+  openalex/keyword: results=10; labelled_DOI=none; cache=miss; seconds=5.617
+  openalex/generic: results=10; labelled_DOI=none; cache=miss; seconds=5.623
+  openalex/natural: results=10; labelled_DOI=none; cache=miss; seconds=2.967
+Stage timings (seconds):
+  query_building=2.968
+  source_search_sum=36.872 (parallel calls overlap; see per-query timings above)
+  enrichment=0.000
+  passage_extraction=3.570
+  embedding=warm call=31.982s; ranking_excluding_embedding=4.562
+  total=54.850
+
+CLAIM #4
+Source query results (query text omitted):
+  crossref/keyword: results=10; labelled_DOI=none; cache=miss; seconds=6.935
+  crossref/generic: results=10; labelled_DOI=none; cache=miss; seconds=6.826
+  crossref/natural: results=10; labelled_DOI=none; cache=miss; seconds=6.399
+  openalex/keyword: results=7; labelled_DOI=none; cache=miss; seconds=8.870
+  openalex/generic: results=10; labelled_DOI=none; cache=miss; seconds=8.830
+  openalex/natural: results=10; labelled_DOI=none; cache=miss; seconds=2.601
+  europe_pmc/keyword: results=0; labelled_DOI=none; cache=miss; seconds=7.578
+Stage timings (seconds):
+  query_building=0.021
+  source_search_sum=48.039 (parallel calls overlap; see per-query timings above)
+  enrichment=0.000
+  passage_extraction=6.130
+  embedding=warm call=16.066s; ranking_excluding_embedding=6.945
+  total=45.701
+
+CLAIM #5
+Source query results (query text omitted):
+  crossref/keyword: results=10; labelled_DOI=none; cache=miss; seconds=9.320
+  crossref/generic: results=10; labelled_DOI=none; cache=miss; seconds=7.447
+  crossref/natural: results=0; labelled_DOI=none; cache=miss; seconds=3.712
+  openalex/keyword: results=1; labelled_DOI=none; cache=miss; seconds=2.474
+  openalex/generic: results=10; labelled_DOI=none; cache=miss; seconds=2.791
+  openalex/natural: results=10; labelled_DOI=none; cache=miss; seconds=2.119
+  europe_pmc/keyword: results=0; labelled_DOI=none; cache=miss; seconds=6.051
+Stage timings (seconds):
+  query_building=0.017
+  source_search_sum=33.913 (parallel calls overlap; see per-query timings above)
+  enrichment=0.000
+  passage_extraction=4.870
+  embedding=warm call=26.045s; ranking_excluding_embedding=2.088
+  total=44.117

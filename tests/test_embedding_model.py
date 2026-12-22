@@ -28,6 +28,7 @@ class FakeEmbedder:
 
     def __init__(self) -> None:
         self.batches: list[list[str]] = []
+        self.batch_sizes: list[int] = []
 
     def encode(
         self,
@@ -39,6 +40,7 @@ class FakeEmbedder:
         show_progress_bar,
     ):
         self.batches.append(list(texts))
+        self.batch_sizes.append(batch_size)
         return np.stack([_hash_vector(text) for text in texts])
 
 
@@ -134,8 +136,8 @@ def test_embedding_batches_sanitizes_controls_and_normalizes_rows(
 
     result = embedding_model.embed(texts)
 
-    assert [len(batch) for batch in model.batches] == [2, 2, 1]
-    assert model.batches[0] == ["one two", "three four"]
+    assert model.batches == [["one two", "three four", "five", "six", "seven"]]
+    assert model.batch_sizes == [2]
     assert result.shape == (5, 32)
     assert result.dtype == np.float32
     assert np.allclose(np.linalg.norm(result, axis=1), 1.0)
@@ -163,6 +165,48 @@ def test_embedding_loader_is_thread_safe(fake_model, monkeypatch):
 
     assert len(load_count) == 1
     assert all(np.array_equal(outputs[0], output) for output in outputs[1:])
+
+
+def test_embedding_encoding_is_serialized_across_threads(fake_model):
+    model, _load_count = fake_model
+    active_encodes = 0
+    maximum_active_encodes = 0
+    state_lock = threading.Lock()
+    original_encode = model.encode
+
+    def tracked_encode(*args, **kwargs):
+        nonlocal active_encodes, maximum_active_encodes
+        with state_lock:
+            active_encodes += 1
+            maximum_active_encodes = max(
+                maximum_active_encodes, active_encodes
+            )
+        try:
+            time.sleep(0.01)
+            return original_encode(*args, **kwargs)
+        finally:
+            with state_lock:
+                active_encodes -= 1
+
+    model.encode = tracked_encode
+    with ThreadPoolExecutor(max_workers=8) as executor:
+        list(
+            executor.map(
+                lambda index: embedding_model.embed([f"text {index}"]),
+                range(16),
+            )
+        )
+
+    assert maximum_active_encodes == 1
+
+
+def test_warm_up_uses_the_embedding_pipeline(fake_model):
+    model, load_count = fake_model
+
+    embedding_model.warm_up_embedding_model()
+
+    assert load_count == [True]
+    assert model.batches == [["VerifAI embedding warm-up"]]
 
 
 def test_model_loading_and_encoding_failures_have_safe_typed_errors(

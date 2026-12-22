@@ -1,0 +1,119 @@
+MANUAL RETRIEVAL PROBE - uses real external APIs; small tuning sample, not an accuracy result.
+Distinct source work_type values observed:
+
+CLAIM: Artificial intelligence became an academic field in 1956 during the Dartmouth Conference.
+Notes: Relevant DOIs reported from the earlier live smoke check.
+Queries sent:
+  crossref: 1956 Artificial intelligence academic field Dartmouth Conference
+  openalex: Artificial intelligence became an academic field in 1956 during the Dartmouth Conference.
+Per-source returned record counts: crossref=5, openalex=5, semantic_scholar=0, europe_pmc=0
+Wall-clock seconds: 35.693
+Top 10 candidates before the default top-5 cut:
+  openalex rank=1 title=Artificial Intelligence: Definition and Background year=2023 DOI=10.1007/978-3-031-21448-6_2 title_only=False relevance=0.4712
+  openalex rank=2 title=Applicability of Artificial Intelligence in Different Fields of Life year=2013 DOI=10.70729/1130915 title_only=False relevance=0.4711
+  openalex rank=3 title=Applicability of Artificial Intelligence in Different Fields of Life year=2013 DOI=10.70729/1130915 title_only=False relevance=0.4645
+  openalex rank=4 title=Applicability of Artificial Intelligence in Different Fields of Life year=2013 DOI=10.70729/1130915 title_only=False relevance=0.463
+  openalex rank=5 title=Artificial Intelligence and Life in 2030: The One Hundred Year Study on Artificial Intelligence year=2022 DOI=10.48550/arxiv.2211.06318 title_only=False relevance=0.4506
+  openalex rank=6 title=Applicability of Artificial Intelligence in Different Fields of Life year=2013 DOI=10.70729/1130915 title_only=False relevance=0.4452
+  openalex rank=7 title=Academic Policy Regarding Sustainability and Artificial Intelligence (AI) year=2020 DOI=10.3390/su12229435 title_only=False relevance=0.4364
+  openalex rank=8 title=Artificial Intelligence: Definition and Background year=2023 DOI=10.1007/978-3-031-21448-6_2 title_only=False relevance=0.4102
+  openalex rank=9 title=Academic Policy Regarding Sustainability and Artificial Intelligence (AI) year=2020 DOI=10.3390/su12229435 title_only=False relevance=0.3955
+  openalex rank=10 title=Artificial Intelligence and Life in 2030: The One Hundred Year Study on Artificial Intelligence year=2022 DOI=10.48550/arxiv.2211.06318 title_only=False relevance=0.3798
+Relevant DOI 10.22989/jsts.2023.23.3.2: rank not found
+Relevant DOI 10.1109/mahc.2010.44: rank not found
+Any labelled DOI in top 5: False
+
+CLAIM: Alan Turing introduced the term Artificial Intelligence.
+Notes: TO LABEL BY HAND
+Queries sent:
+  crossref: Alan Turing Artificial Intelligence term
+  openalex: Alan Turing introduced the term Artificial Intelligence.
+Per-source returned record counts: crossref=5, openalex=5, semantic_scholar=0, europe_pmc=0
+Wall-clock seconds: 14.108
+Top 10 candidates before the default top-5 cut:
+  openalex rank=1 title=Artificial Intelligence (AI) in medicine as a strategic valuable tool year=2021 DOI=10.11604/pamj.2021.38.184.28197 title_only=False relevance=0.8657
+  openalex rank=2 title=Alan Turing creator of Artificial Languages year=2012 DOI=10.13130/2037-4550/2385 title_only=False relevance=0.6978
+  openalex rank=3 title=Artificial intelligence from Alan Turing to today and beyond: Perspectives for education year=2026 DOI=10.5937/itro26003s title_only=False relevance=0.6839
+  openalex rank=4 title=Alan Turing creator of Artificial Languages year=2012 DOI=10.13130/2037-4550/2385 title_only=False relevance=0.6807
+  openalex rank=5 title=Artificial Intelligence (AI) in medicine as a strategic valuable tool year=2021 DOI=10.11604/pamj.2021.38.184.28197 title_only=False relevance=0.6621
+  crossref rank=6 title=Alan Turing and Human-Like Intelligence year=2021 DOI=10.1093/oso/9780198862536.003.0002 title_only=False relevance=0.6345
+  openalex rank=7 title=ARTIFICIAL INTELLIGENCE AND NEURAL NETWORKS THE LEGACY OF ALAN TURING AND JOHN VON NEUMANN year=2006 DOI=10.47839/ijc.5.3.405 title_only=False relevance=0.6101
+  openalex rank=8 title=Artificial intelligence from Alan Turing to today and beyond: Perspectives for education year=2026 DOI=10.5937/itro26003s title_only=False relevance=0.5753
+  openalex rank=9 title=Artificial Intelligence (AI) in medicine as a strategic valuable tool year=2021 DOI=10.11604/pamj.2021.38.184.28197 title_only=False relevance=0.5458
+  openalex rank=10 title=ARTIFICIAL INTELLIGENCE AND NEURAL NETWORKS THE LEGACY OF ALAN TURING AND JOHN VON NEUMANN year=2006 DOI=10.47839/ijc.5.3.405 title_only=False relevance=0.5406
+No labelled relevant DOI; results are printed for hand labelling.
+
+CLAIM: Indigenous languages like Yoruba, which are spoken by more than 40 million people in the southwestern part of Nigeria, are hardly supported with these systems.
+Notes: TO LABEL BY HAND
+Queries sent:
+  crossref: Yoruba Nigeria 40 million Indigenous languages people systems
+  openalex: Indigenous languages like Yoruba, which are spoken by more than 40 million people in the southwestern part of Nigeria, are hardly supported with these systems.
+Per-source returned record counts: crossref=5, openalex=5, semantic_scholar=0, europe_pmc=0
+Wall-clock seconds: 8.811
+Top 10 candidates before the default top-5 cut:
+  openalex rank=1 title=Utilitarian Pleasures: Print Culture and the Development of a Reading Public in Southwestern Nigeria year=2013 DOI=None title_only=False relevance=0.4819
+  openalex rank=2 title=English Language, Globalisation and the Future of the Nigerian Indigenous Languages year=2020 DOI=10.19044/esj.2020.v16n14p38 title_only=False relevance=0.477
+  openalex rank=3 title=Radio Broadcast and Indigenous Language Development in Nigeria: Contributions of the Radio Service of BRTV Maiduguri Toward the Promotion of Kanuri Language year=2021 DOI=10.7176/nmmc/99-01 title_only=False relevance=0.4755
+  openalex rank=4 title=Training for Evangelism Among the Yorubas of Nigeria year=1989 DOI=10.32597/dmin/210/ title_only=False relevance=0.4505
+  openalex rank=5 title=Radio Broadcast and Indigenous Language Development in Nigeria: Contributions of the Radio Service of BRTV Maiduguri Toward the Promotion of Kanuri Language year=2021 DOI=10.7176/nmmc/99-01 title_only=False relevance=0.4491
+  openalex rank=6 title=English Language, Globalisation and the Future of the Nigerian Indigenous Languages year=2020 DOI=10.19044/esj.2020.v16n14p38 title_only=False relevance=0.4381
+  crossref rank=7 title=Indigenous Language Endangerment as the Hearse of Democratic Culture among the Yoruba People of Nigeria year=2023 DOI=10.14434/ijlcle.v4i.31830 title_only=False relevance=0.4316
+  openalex rank=8 title=Radio Broadcast and Indigenous Language Development in Nigeria: Contributions of the Radio Service of BRTV Maiduguri Toward the Promotion of Kanuri Language year=2021 DOI=10.7176/nmmc/99-01 title_only=False relevance=0.4296
+  openalex rank=9 title=English Language, Globalisation and the Future of the Nigerian Indigenous Languages year=2020 DOI=10.19044/esj.2020.v16n14p38 title_only=False relevance=0.4266
+  crossref rank=10 title=Indigenous Language Endangerment as the Hearse of Democratic Culture among the Yoruba People of Nigeria year=2023 DOI=10.14434/ijlcle.v4i.31830 title_only=False relevance=0.4181
+No labelled relevant DOI; results are printed for hand labelling.
+
+CLAIM: Malaria awareness campaigns in Nigeria are more effective when delivered in local languages.
+Notes: TO LABEL BY HAND
+Queries sent:
+  crossref: Malaria Nigeria Malaria awareness campaigns local languages
+  openalex: Malaria awareness campaigns in Nigeria are more effective when delivered in local languages.
+  europe_pmc: Malaria Nigeria Malaria awareness campaigns local languages
+Per-source returned record counts: crossref=5, openalex=5, semantic_scholar=0, europe_pmc=5
+Wall-clock seconds: 23.642
+Top 10 candidates before the default top-5 cut:
+  openalex rank=1 title=Facilitators and barriers to seasonal malaria chemoprevention (SMC) uptake in Nigeria: a qualitative approach year=2023 DOI=10.1186/s12936-023-04547-w title_only=False relevance=0.6136
+  openalex rank=2 title=Severe malaria intervention status in Nigeria: workshop meeting report year=2024 DOI=10.1186/s12936-024-05001-1 title_only=False relevance=0.6135
+  crossref rank=3 title=Awareness and acceptability of malaria vaccine among caregivers of under-5 children in Northern Nigeria year=2023 DOI=10.1186/s12936-023-04768-z title_only=False relevance=0.5987
+  openalex rank=4 title=Severe malaria intervention status in Nigeria: workshop meeting report year=2024 DOI=10.1186/s12936-024-05001-1 title_only=False relevance=0.5954
+  europe_pmc rank=5 title=Awareness and acceptance of malaria vaccines by caregivers of under-5 children in Abia State, Nigeria: a mixed methods study. year=2026 DOI=10.1136/bmjph-2025-004538 title_only=False relevance=0.5931
+  openalex rank=6 title=Severe malaria intervention status in Nigeria: workshop meeting report year=2024 DOI=10.1186/s12936-024-05001-1 title_only=False relevance=0.5817
+  crossref rank=7 title=Evaluation of the association between long-lasting insecticidal nets mass distribution campaigns and child malaria in Nigeria year=2013 DOI=10.1186/1475-2875-12-14 title_only=False relevance=0.5816
+  openalex rank=8 title=Household Environment and Malaria in Pregnancy in Ibadan, Nigeria year=2018 DOI=10.4236/health.2018.104033 title_only=False relevance=0.5721
+  crossref rank=9 title=Perception and awareness towards malaria vaccine policy implementation in Nigeria by health policy actors year=2023 DOI=10.1186/s12936-023-04536-z title_only=False relevance=0.5674
+  crossref rank=10 title=Evaluation of the association between long-lasting insecticidal nets mass distribution campaigns and child malaria in Nigeria year=2013 DOI=10.1186/1475-2875-12-14 title_only=False relevance=0.5664
+No labelled relevant DOI; results are printed for hand labelling.
+
+CLAIM: Most digital health information portals are monolingual and available only in English.
+Notes: TO LABEL BY HAND
+Queries sent:
+  crossref: digital health information portals English
+  openalex: Most digital health information portals are monolingual and available only in English.
+  europe_pmc: digital health information portals English
+Per-source returned record counts: crossref=5, openalex=5, semantic_scholar=0, europe_pmc=5
+Wall-clock seconds: 17.873
+Top 10 candidates before the default top-5 cut:
+  openalex rank=1 title=Lower Use of and Potential Barriers to Using Patient Portals Among Limited English Proficient Latino and Chinese American Adults: A Health Techquity Concern year=2025 DOI=10.7812/tpp/24.119 title_only=False relevance=0.5744
+  openalex rank=2 title=Using Language Technology to Mediate Medical Information on Health Portals : User Studies and Experiments year=2018 DOI=None title_only=False relevance=0.5688
+  openalex rank=3 title=Lower Use of and Potential Barriers to Using Patient Portals Among Limited English Proficient Latino and Chinese American Adults: A Health Techquity Concern year=2025 DOI=10.7812/tpp/24.119 title_only=False relevance=0.5593
+  openalex rank=4 title=Using Language Technology to Mediate Medical Information on Health Portals : User Studies and Experiments year=2018 DOI=None title_only=False relevance=0.5295
+  openalex rank=5 title=Lower Use of and Potential Barriers to Using Patient Portals Among Limited English Proficient Latino and Chinese American Adults: A Health Techquity Concern year=2025 DOI=10.7812/tpp/24.119 title_only=False relevance=0.5009
+  openalex rank=6 title=Using Language Technology to Mediate Medical Information on Health Portals : User Studies and Experiments year=2018 DOI=None title_only=False relevance=0.4962
+  europe_pmc rank=7 title=Associations of Health Literacy and eHealth Literacy With Patient Portal Access and Use: Systematic Review. year=2026 DOI=10.2196/104485 title_only=False relevance=0.4888
+  europe_pmc rank=8 title=Associations of Health Literacy and eHealth Literacy With Patient Portal Access and Use: Systematic Review. year=2026 DOI=10.2196/104485 title_only=False relevance=0.4754
+  openalex rank=9 title=Using Language Technology to Mediate Medical Information on Health Portals : User Studies and Experiments year=2018 DOI=None title_only=False relevance=0.4748
+  openalex rank=10 title=Using Language Technology to Mediate Medical Information on Health Portals : User Studies and Experiments year=2018 DOI=None title_only=False relevance=0.4391
+No labelled relevant DOI; results are printed for hand labelling.
+
+Distinct OpenAlex work_type values:
+  article, book, book-chapter, book-review, conference-paper, dissertation, preprint
+Distinct Crossref work_type values:
+  book-chapter, dataset, journal-article, other, posted-content, proceedings-article
+
+Summary (tiny probe only; not an accuracy result):
+Claim | Labelled DOI in top 5 | Relevant DOI ranks | Seconds
+Artificial intelligence became an academic field in 1956 during the Dartmouth Conference. | False | 10.22989/jsts.2023.23.3.2: not found, 10.1109/mahc.2010.44: not found | 35.693
+Alan Turing introduced the term Artificial Intelligence. | not labelled | unlabelled | 14.108
+Indigenous languages like Yoruba, which are spoken by more than 40 million people in the southwestern part of Nigeria, are hardly supported with these systems. | not labelled | unlabelled | 8.811
+Malaria awareness campaigns in Nigeria are more effective when delivered in local languages. | not labelled | unlabelled | 23.642
+Most digital health information portals are monolingual and available only in English. | not labelled | unlabelled | 17.873
