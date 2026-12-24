@@ -3,11 +3,13 @@ import json
 import logging
 from datetime import datetime, timezone
 from pathlib import Path
+from types import SimpleNamespace
 
 import httpx
 import pytest
 
 from app.db import SessionLocal
+from app.config import Settings
 from app.models import Claim, EvidenceSource, User, VerificationSession
 from app.schemas import EvidenceSourceOut
 from app.services.sources import base, crossref, openalex, semantic_scholar
@@ -122,7 +124,14 @@ def test_semantic_scholar_snippets_resolve_metadata_in_one_corpus_batch(
         "synthetic-test-key",
     )
     monkeypatch.setattr(
-        semantic_scholar._REQUEST_THROTTLE, "wait", lambda: None
+        semantic_scholar.settings,
+        "semantic_scholar_snippets_enabled",
+        True,
+    )
+    monkeypatch.setattr(
+        semantic_scholar._REQUEST_THROTTLE,
+        "wait",
+        lambda *_args, **_kwargs: None,
     )
 
     def handler(request):
@@ -206,7 +215,14 @@ def test_semantic_scholar_realistic_snippet_shape_without_corpus_id(
         "synthetic-test-key",
     )
     monkeypatch.setattr(
-        semantic_scholar._REQUEST_THROTTLE, "wait", lambda: None
+        semantic_scholar.settings,
+        "semantic_scholar_snippets_enabled",
+        True,
+    )
+    monkeypatch.setattr(
+        semantic_scholar._REQUEST_THROTTLE,
+        "wait",
+        lambda *_args, **_kwargs: None,
     )
 
     def handler(request):
@@ -248,6 +264,142 @@ def test_semantic_scholar_realistic_snippet_shape_without_corpus_id(
     assert records[0].snippet_section == "Introduction"
 
 
+def test_semantic_scholar_total_request_time_uses_one_three_second_budget(
+    monkeypatch,
+):
+    clock = [0.0]
+    request_deadlines = []
+    monkeypatch.setattr(
+        semantic_scholar,
+        "time",
+        SimpleNamespace(monotonic=lambda: clock[0]),
+    )
+    monkeypatch.setattr(
+        semantic_scholar.settings,
+        "semantic_scholar_api_key",
+        "synthetic-test-key",
+    )
+    monkeypatch.setattr(
+        semantic_scholar.settings,
+        "semantic_scholar_snippets_enabled",
+        True,
+    )
+
+    def fake_request_json(_source, url, **_kwargs):
+        deadline = base.get_request_deadline()
+        request_deadlines.append(deadline)
+        clock[0] += min(1.2, deadline - clock[0])
+        if url.endswith("/paper/search"):
+            return {"data": []}
+        if url.endswith("/snippet/search"):
+            return {
+                "data": [
+                    {
+                        "paper": {
+                            "corpusId": 123,
+                            "title": "Neutral synthetic title",
+                        },
+                        "snippet": {"text": "Neutral synthetic passage."},
+                    }
+                ]
+            }
+        return [
+            {
+                "corpusId": 123,
+                "externalIds": {},
+                "year": None,
+                "venue": None,
+                "citationCount": None,
+                "url": None,
+            }
+        ]
+
+    monkeypatch.setattr(
+        semantic_scholar,
+        "request_json",
+        fake_request_json,
+    )
+    records = semantic_scholar.search_with_snippets(
+        "Dartmouth Conference 1956 artificial intelligence",
+        limit=10,
+    )
+
+    assert len(records) == 1
+    assert len(request_deadlines) == 3
+    assert request_deadlines == [3.0, 3.0, 3.0]
+    assert clock[0] == pytest.approx(3.0)
+
+
+def test_failed_paper_retry_does_not_send_a_second_endpoint_request(
+    install_transport, monkeypatch
+):
+    calls = []
+    monkeypatch.setattr(
+        semantic_scholar.settings,
+        "semantic_scholar_api_key",
+        "synthetic-test-key",
+    )
+    monkeypatch.setattr(
+        semantic_scholar._REQUEST_THROTTLE,
+        "wait",
+        lambda *_args, **_kwargs: None,
+    )
+
+    def handler(request):
+        calls.append(request.url.path)
+        return httpx.Response(429, headers={"Retry-After": "0"})
+
+    install_transport(handler)
+    with pytest.raises(SourceUnavailableError) as error:
+        semantic_scholar.search_with_snippets("synthetic claim")
+
+    assert error.value.status_code == 429
+    assert error.value.retry_attempted is True
+    assert calls == [
+        "/graph/v1/paper/search",
+        "/graph/v1/paper/search",
+    ]
+
+
+def test_semantic_scholar_retry_wait_stops_at_absolute_deadline(
+    install_transport, monkeypatch
+):
+    calls = []
+
+    def handler(_request):
+        calls.append(None)
+        return httpx.Response(429, headers={"Retry-After": "2"})
+
+    install_transport(handler)
+    monkeypatch.setattr(
+        base,
+        "time",
+        SimpleNamespace(monotonic=lambda: 0.0, sleep=lambda _delay: None),
+    )
+    monkeypatch.setattr(
+        base.source_request_limiter,
+        "wait",
+        lambda *_args, **_kwargs: None,
+    )
+
+    with pytest.raises(SourceUnavailableError) as error:
+        base.request_json(
+            "semantic_scholar",
+            semantic_scholar.SEMANTIC_SCHOLAR_SNIPPET_URL,
+            params={"query": "synthetic", "fields": "snippet.text"},
+            deadline_monotonic=1.5,
+            deadline_safety_seconds=0.5,
+            max_attempts=2,
+            timeout_seconds=1.5,
+            retry_delay_cap_seconds=2.0,
+            retry_status_codes={429},
+        )
+
+    assert error.value.status_code == 429
+    assert error.value.retry_attempted is True
+    assert calls == [None]
+
+
 def test_semantic_scholar_skips_snippet_search_without_key(
     install_transport, monkeypatch
 ):
@@ -263,6 +415,56 @@ def test_semantic_scholar_skips_snippet_search_without_key(
     assert calls == []
 
 
+def test_semantic_scholar_snippets_are_disabled_unless_opted_in(
+    install_transport, monkeypatch
+):
+    requests = []
+    monkeypatch.setattr(
+        semantic_scholar.settings,
+        "semantic_scholar_api_key",
+        "synthetic-test-key",
+    )
+    monkeypatch.setattr(
+        semantic_scholar.settings,
+        "semantic_scholar_snippets_enabled",
+        False,
+    )
+    monkeypatch.setattr(
+        semantic_scholar._REQUEST_THROTTLE,
+        "wait",
+        lambda *_args, **_kwargs: None,
+    )
+
+    def handler(request):
+        requests.append(request.url.path)
+        if request.url.path.endswith("/paper/search"):
+            return httpx.Response(
+                200,
+                json={
+                    "data": [
+                        {
+                            "paperId": "synthetic-paper-id",
+                            "title": "Synthetic paper record",
+                            "authors": [],
+                            "externalIds": {},
+                        }
+                    ]
+                },
+            )
+        return httpx.Response(500)
+
+    install_transport(handler)
+    records = semantic_scholar.search_with_snippets("synthetic query")
+
+    assert [record.title for record in records] == ["Synthetic paper record"]
+    assert requests == ["/graph/v1/paper/search"]
+
+
+def test_semantic_scholar_snippets_setting_defaults_off():
+    settings_without_environment = Settings(_env_file=None)
+    assert settings_without_environment.semantic_scholar_snippets_enabled is False
+
+
 def test_semantic_scholar_metadata_failure_keeps_snippet_without_credibility(
     install_transport, monkeypatch
 ):
@@ -272,7 +474,14 @@ def test_semantic_scholar_metadata_failure_keeps_snippet_without_credibility(
         "synthetic-test-key",
     )
     monkeypatch.setattr(
-        semantic_scholar._REQUEST_THROTTLE, "wait", lambda: None
+        semantic_scholar.settings,
+        "semantic_scholar_snippets_enabled",
+        True,
+    )
+    monkeypatch.setattr(
+        semantic_scholar._REQUEST_THROTTLE,
+        "wait",
+        lambda *_args, **_kwargs: None,
     )
     monkeypatch.setattr(base.time, "sleep", lambda _seconds: None)
 
@@ -331,6 +540,33 @@ def test_openalex_budget_errors_are_safe_and_never_log_api_key(
     assert secret not in caplog.text
 
 
+@pytest.mark.parametrize(
+    ("body", "expected_detail"),
+    [
+        ('{"error":"rate limit exceeded"}', "rate limit"),
+        ('{"error":"daily budget exhausted"}', "budget"),
+        ('{"error":"temporary failure"}', "unclassified"),
+    ],
+)
+def test_openalex_429_records_only_whitelisted_error_detail(
+    body, expected_detail, install_transport, caplog
+):
+    def handler(_request):
+        return httpx.Response(429, text=body)
+
+    install_transport(handler)
+    with caplog.at_level(logging.DEBUG), pytest.raises(
+        SourceUnavailableError
+    ) as error:
+        openalex.semantic_search("synthetic semantic request")
+
+    assert error.value.status_code == 429
+    assert error.value.reason == "openalex_budget"
+    assert error.value.safe_detail == expected_detail
+    assert body not in str(error.value)
+    assert body not in caplog.text
+
+
 def test_openalex_api_key_is_sent_only_when_configured_and_cost_is_numeric(
     install_transport, monkeypatch
 ):
@@ -342,7 +578,18 @@ def test_openalex_api_key_is_sent_only_when_configured_and_cost_is_numeric(
         requests.append(request)
         return httpx.Response(
             200,
-            json={"results": [], "meta": {"cost_usd": 0.002}},
+            json={
+                "results": [],
+                "meta": {
+                    "count": 0,
+                    "db_response_time_ms": 1,
+                    "page": 1,
+                    "per_page": 10,
+                    "groups_count": None,
+                    "cost_usd": 0.001,
+                    "x_query": "neutral synthetic query",
+                },
+            },
         )
 
     install_transport(handler)
@@ -364,7 +611,16 @@ def test_openalex_api_key_is_sent_only_when_configured_and_cost_is_numeric(
         len(value.removeprefix("doi:").split("|"))
         for value in enrichment_filters
     ] == [1, 20, 1]
-    assert openalex.last_request_cost_usd() == pytest.approx(0.004)
+    assert openalex.last_request_cost_usd() == pytest.approx(0.002)
+
+
+def test_openalex_missing_meta_cost_is_unavailable(install_transport):
+    def handler(_request):
+        return httpx.Response(200, json={"results": []})
+
+    install_transport(handler)
+    assert openalex.search("synthetic cost unavailable") == []
+    assert openalex.last_request_cost_usd() is None
 
 
 def test_openalex_transport_error_never_exposes_api_key(
@@ -518,7 +774,7 @@ def test_semantic_scholar_429_allows_one_retry_before_circuit(
     monkeypatch.setattr(
         semantic_scholar._REQUEST_THROTTLE,
         "wait",
-        lambda: None,
+        lambda *_args, **_kwargs: None,
     )
     monkeypatch.setattr(base.time, "sleep", delays.append)
 

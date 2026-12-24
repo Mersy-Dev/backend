@@ -1,3 +1,5 @@
+"""Deprecated development-only stopgap; use Alembic migrations instead."""
+
 from __future__ import annotations
 
 from sqlalchemy import func, inspect, select

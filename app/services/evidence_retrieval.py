@@ -124,13 +124,14 @@ class SourceSearchObservation:
 @dataclass
 class RetrievalDiagnostics:
     query_building_seconds: float = 0.0
+    source_search_seconds: float = 0.0
     source_searches: list[SourceSearchObservation] = field(default_factory=list)
     enrichment_seconds: float = 0.0
     passage_extraction_seconds: float = 0.0
     embedding_seconds: float = 0.0
     ranking_seconds: float = 0.0
     total_seconds: float = 0.0
-    openalex_cost_usd: float = 0.0
+    openalex_cost_usd: float | None = None
     passages_before_embedding: int = 0
     passages_after_embedding: int = 0
     semantic_scholar_snippet_works: int = 0
@@ -178,7 +179,11 @@ class RetrievalDiagnostics:
 
     def record_openalex_cost(self, cost: float) -> None:
         with self._lock:
-            self.openalex_cost_usd += cost
+            self.openalex_cost_usd = (
+                cost
+                if self.openalex_cost_usd is None
+                else self.openalex_cost_usd + cost
+            )
         logger.debug("OpenAlex claim cost USD: %.6f", cost)
 
 
@@ -425,6 +430,7 @@ def _enrich_missing_abstracts(
     *,
     started_at: float,
     time_budget_seconds: float,
+    diagnostics: RetrievalDiagnostics | None = None,
 ) -> list[SourceRecord]:
     if enrich_fn is None:
         return records
@@ -465,7 +471,33 @@ def _enrich_missing_abstracts(
     executor = ThreadPoolExecutor(
         max_workers=1, thread_name_prefix="verifai-doi-enrichment"
     )
-    future = executor.submit(enrich_fn, missing_dois)
+    deadline_monotonic = started_at + time_budget_seconds
+
+    def run_enrichment() -> list[SourceRecord]:
+        set_request_deadline(deadline_monotonic)
+        try:
+            return enrich_fn(missing_dois)
+        finally:
+            request_diagnostics = take_request_diagnostics()
+            clear_request_deadline()
+            if diagnostics is not None:
+                with diagnostics._lock:
+                    diagnostics.source_request_diagnostics.extend(
+                        {
+                            "source": "openalex",
+                            "variant": "doi_enrichment",
+                            "seconds": item.seconds,
+                            "attempts": item.attempts,
+                            "status_codes": list(item.status_codes),
+                            "backoff_seconds": item.backoff_seconds,
+                            "safe_error_detail": item.safe_error_detail,
+                            "started_monotonic": item.started_monotonic,
+                            "finished_monotonic": item.finished_monotonic,
+                        }
+                        for item in request_diagnostics
+                    )
+
+    future = executor.submit(run_enrichment)
     try:
         enriched_records = future.result(timeout=remaining)
         if not isinstance(enriched_records, list) or any(
@@ -485,7 +517,7 @@ def _enrich_missing_abstracts(
         )
         return records
     finally:
-        executor.shutdown(wait=True, cancel_futures=True)
+        executor.shutdown(wait=False, cancel_futures=True)
 
     enriched_by_doi = {
         doi.casefold(): record
@@ -604,6 +636,9 @@ def _retrieve_source(
                             "attempts": item.attempts,
                             "status_codes": list(item.status_codes),
                             "backoff_seconds": item.backoff_seconds,
+                            "safe_error_detail": item.safe_error_detail,
+                            "started_monotonic": item.started_monotonic,
+                            "finished_monotonic": item.finished_monotonic,
                         }
                         for item in request_diagnostics
                     )
@@ -801,6 +836,7 @@ def retrieve_for_claim(
     executor = ThreadPoolExecutor(
         max_workers=4, thread_name_prefix="verifai-source-search"
     )
+    source_search_started_at = time.perf_counter()
     limiter_wait_at_start = source_request_limiter.wait_seconds
     try:
         from .sources.semantic_scholar import _REQUEST_THROTTLE
@@ -863,6 +899,10 @@ def retrieve_for_claim(
         for api_name, failures in query_failures.items():
             if api_name not in successful_queries:
                 sources_failed[api_name] = failures[0]
+        if diagnostics is not None:
+            diagnostics.source_search_seconds = (
+                time.perf_counter() - source_search_started_at
+            )
         merged_records = merge_records(
             [record for record in records if not record.is_snippet]
         )
@@ -882,6 +922,7 @@ def retrieve_for_claim(
             claim_text,
             started_at=started_at,
             time_budget_seconds=time_budget_seconds,
+            diagnostics=diagnostics,
         )
         openalex_semantic_refs = {
             (record.source_api, record.external_id)

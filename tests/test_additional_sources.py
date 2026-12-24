@@ -40,7 +40,9 @@ def install_transport(monkeypatch):
 @pytest.fixture
 def disable_semantic_throttle(monkeypatch):
     monkeypatch.setattr(
-        semantic_scholar, "_REQUEST_THROTTLE", SimpleNamespace(wait=lambda: None)
+        semantic_scholar,
+        "_REQUEST_THROTTLE",
+        SimpleNamespace(wait=lambda *_args, **_kwargs: None),
     )
 
 
@@ -420,6 +422,27 @@ def test_semantic_scholar_throttle_uses_injected_clock_and_sleep():
     throttle.wait()
 
     assert delays == pytest.approx([1.1, 1.1])
+
+
+def test_semantic_scholar_throttle_refuses_wait_beyond_deadline():
+    now = [0.0]
+    delays = []
+
+    def sleep(delay):
+        delays.append(delay)
+        now[0] += delay
+
+    throttle = semantic_scholar.RequestThrottle(
+        interval_seconds=1.1,
+        clock=lambda: now[0],
+        sleep=sleep,
+    )
+    throttle.wait()
+    with pytest.raises(TimeoutError, match="request deadline"):
+        throttle.wait(deadline_monotonic=1.0)
+
+    assert delays == []
+    assert throttle.requests_waited == 0
 
 
 def test_semantic_scholar_throttle_is_safe_under_concurrent_access():

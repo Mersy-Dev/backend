@@ -29,9 +29,92 @@
 
 - Semantic Scholar snippet search is controlled by the private API key. With no
   key configured, the system skips snippet/paper calls and must not report
-  unauthenticated results. A configured session circuit breaker stops further
-  Semantic Scholar calls after one 429, 5xx or timeout, and Semantic Scholar
-  HTTP calls use one attempt with a bounded timeout.
+  unauthenticated results. When configured, paper search, snippet search and
+  the CorpusId batch lookup share one three-second elapsed-time budget per
+  claim, including limiter/throttle waits, retry wait and request time.
+- Before the bounded retry fix, paper search could exhaust its 429 retry and
+  still proceed to the separate snippet endpoint; the session circuit only
+  observed the error after the combined source function returned. The client
+  now stops after an exhausted paper-search retry, allowing the session-level
+  breaker to open before any second endpoint request. The breaker is shared by
+  claims in `process_session`; direct probe calls only share it when explicitly
+  passed to `retrieve_for_claim`.
+- In the corrected sequential five-claim rerun, Claim 1's failed Semantic
+  Scholar request opened the shared session circuit. Claims 2-5 therefore made
+  zero outgoing Semantic Scholar requests; this was not evidence that the key
+  was missing. Empty key/core query and cache-hit paths can also skip requests
+  in other runs.
+- One isolated client call for the Dartmouth snippet query was attempted after
+  a five-second delay. It ended without an HTTP status, so no response shape
+  or real-shape fixture could be recorded; the parser was not changed further.
+  The Semantic Scholar live-shape part of P4-19 is parked pending a successful
+  response. The existing snippet fixture remains synthetic and is not evidence
+  of the live response contract.
+- The official Semantic Scholar Graph API specification describes the snippet
+  endpoint's `fields` value as selecting subfields under `snippet`; paper info
+  and score are always returned. The implementation sends the literal field
+  value `snippet.text`, which requests the passage text and does not request
+  removal of paper fields. The actual live schema is still unverified.
+- Source request diagnostics now keep safe numeric durations, attempts,
+  status codes, back-off totals and a whitelisted OpenAlex error category.
+  They do not retain response bodies, headers, query strings, keys or contact
+  details. OpenAlex currently maps 429 into its budget failure path and blocks
+  remaining OpenAlex calls for that claim; a safe body category distinguishes
+  rate-limit wording from budget wording when available.
+- Cut-off source and enrichment workers are not synchronously joined when a
+  claim budget expires. Their HTTP requests inherit the absolute deadline,
+  and request timeouts are recalculated after limiter/throttle waits. The
+  retrieval function therefore does not wait for cut-off workers to finish.
+- Sequential five-claim rerun after these changes (fusion off): Semantic
+  Scholar had one request/attempt for Claim 1, no HTTP status, and 1.145
+  seconds added; its session circuit opened on the network failure. Claims 2-5
+  made zero requests because that shared circuit was open. No source queries
+  were cut off. OpenAlex semantic returned HTTP 200 on all five claims, with
+  start-to-start gaps of 29.121, 13.769, 16.669 and 21.678 seconds after the
+  first request. No `meta.cost_usd` values were observed in that run.
+- The five full retrieval wall times were 30.792, 13.754, 16.389, 21.169 and
+  16.752 seconds. `retrieve_for_claim` does not synchronously wait for
+  cut-off source workers (`shutdown(wait=False)`); the over-20-second totals
+  were not caused by waiting for cut-off workers. The 20-second timer bounds
+  source-search waiting, not all subsequent passage ranking/embedding work.
+- The earlier OpenAlex semantic 429 was not reproduced in the rerun, and its
+  body was not retained by the prior request helper, so its original
+  rate-limit-versus-budget wording cannot be recovered. The current rerun
+  observed no 429; its cumulative reported `meta.cost_usd` was zero.
+- OpenAlex response-shape check with the project client (one Dartmouth
+  keyword request and one semantic request): both returned HTTP 200 and a
+  `meta` object. The keyword meta keys were `cost_usd`, `count`,
+  `db_response_time_ms`, `groups_count`, `page`, `per_page`, and `x_query`;
+  semantic meta omitted `x_query`. Both numeric `cost_usd` values were
+  `0.001`. The query value itself was not logged or saved.
+- The previous five-claim `0.0000` was not evidence of zero spend. The
+  diagnostic accumulator began at `0.0` and only changed when a numeric
+  `meta.cost_usd` observation arrived, so missing observations and a true zero
+  were indistinguishable. It now starts unavailable and the probe prints
+  `cost unavailable` unless a numeric value was observed. The live checks
+  confirm the project parser reads the current `meta.cost_usd` field.
+- Latest five-claim sequential run, rank fusion off and snippets explicitly
+  disabled. Timings are seconds; source search is phase wall time, not the sum
+  of overlapping individual API requests. Totals also include query-building,
+  merge and orchestration overhead. Each claim had zero cut-off source queries.
+
+  | Claim | Source search | Enrichment | Passage extraction | Embedding | Ranking | Total wall | OpenAlex cost |
+  | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+  | 1 | 8.805 | 0.001 | 1.684 | 21.607 | 0.652 | 35.558 | 0.0030 |
+  | 2 | 11.349 | 0.024 | 0.929 | 1.197 | 0.473 | 15.215 | 0.0030 |
+  | 3 | 6.962 | 1.886 | 7.072 | 1.719 | 0.819 | 23.299 | 0.0031 |
+  | 4 | 9.442 | 1.177 | 2.914 | 1.791 | 0.837 | 18.973 | 0.0041 |
+  | 5 | 7.681 | 1.396 | 2.110 | 1.679 | 0.833 | 15.928 | 0.0031 |
+
+- In that run, Claim 1 exceeded 20 seconds because its first embedding batch
+  was cold (21.607 seconds); Claim 3 exceeded 20 seconds with a 7.072-second
+  passage-extraction stage plus the other stages. The 20-second limit bounds
+  source search, not total claim work; no claim was delayed by waiting for a
+  cut-off worker.
+- Semantic Scholar snippet requests are now disabled by default via
+  `SEMANTIC_SCHOLAR_SNIPPETS_ENABLED=false`. The paper-search path remains
+  separately key-gated. Snippet shape validation remains parked; no live
+  snippet response was obtained.
 - Evidence cards distinguish abstract passages, title-only passages and
   full-text snippets. Missing full-text section names are omitted rather than
   invented.
@@ -79,4 +162,5 @@
   capped at 2 seconds before the session circuit opens.
 - Source requests now receive the remaining claim deadline. Retries stop when
   the 20-second claim budget cannot accommodate the back-off or request timeout,
-  and the worker executor waits for cut-off work to be released.
+  and executor shutdown does not synchronously wait for cut-off workers. Each
+  HTTP request retains its own deadline-aware timeout.

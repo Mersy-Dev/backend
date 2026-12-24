@@ -71,11 +71,13 @@ class SourceUnavailableError(RuntimeError):
         status_code: int | None = None,
         *,
         retry_attempted: bool = False,
+        safe_detail: Literal["rate limit", "budget", "unclassified"] | None = None,
     ) -> None:
         self.source_api = source_api
         self.reason = reason
         self.status_code = status_code
         self.retry_attempted = retry_attempted
+        self.safe_detail = safe_detail
         super().__init__(f"{source_api} unavailable: {reason}")
 
 
@@ -85,6 +87,9 @@ class RequestDiagnostics:
     attempts: int = 0
     status_codes: list[int | None] = field(default_factory=list)
     backoff_seconds: float = 0.0
+    safe_error_detail: str | None = None
+    started_monotonic: float = 0.0
+    finished_monotonic: float = 0.0
 
 
 def take_request_diagnostics() -> list[RequestDiagnostics]:
@@ -97,12 +102,19 @@ def set_request_deadline(deadline_monotonic: float | None) -> None:
     _REQUEST_DIAGNOSTICS_LOCAL.deadline = deadline_monotonic
 
 
+def get_request_deadline() -> float | None:
+    return getattr(_REQUEST_DIAGNOSTICS_LOCAL, "deadline", None)
+
+
 def clear_request_deadline() -> None:
     _REQUEST_DIAGNOSTICS_LOCAL.deadline = None
 
 
-def _record_request_diagnostic(diagnostic: RequestDiagnostics, started_at: float) -> None:
-    diagnostic.seconds = time.monotonic() - started_at
+def _record_request_diagnostic(
+    diagnostic: RequestDiagnostics, started_at: float
+) -> None:
+    diagnostic.finished_monotonic = time.monotonic()
+    diagnostic.seconds = diagnostic.finished_monotonic - started_at
     items = getattr(_REQUEST_DIAGNOSTICS_LOCAL, "items", [])
     items.append(diagnostic)
     _REQUEST_DIAGNOSTICS_LOCAL.items = items
@@ -254,6 +266,37 @@ def _backoff_seconds(attempt: int, retry_after: str | None) -> float:
     return 0.25 * (2**attempt)
 
 
+def _openalex_error_detail(response: httpx.Response) -> str:
+    body = bytearray()
+    try:
+        for chunk in response.iter_bytes():
+            remaining = 2048 - len(body)
+            if remaining <= 0:
+                break
+            body.extend(chunk[:remaining])
+            if len(body) >= 2048:
+                break
+    except httpx.RequestError:
+        return "unclassified"
+    text = bytes(body).decode("utf-8", errors="ignore").casefold()
+    if any(
+        phrase in text
+        for phrase in (
+            "budget",
+            "daily limit",
+            "quota exceeded",
+            "credits exhausted",
+        )
+    ):
+        return "budget"
+    if any(
+        phrase in text
+        for phrase in ("rate limit", "too many requests", "throttl")
+    ):
+        return "rate limit"
+    return "unclassified"
+
+
 def request_json(
     source_api: SourceApi,
     url: str,
@@ -266,6 +309,8 @@ def request_json(
     max_attempts: int = MAX_RETRIES + 1,
     timeout_seconds: float = _TIMEOUT_SECONDS,
     deadline_monotonic: float | None = None,
+    deadline_safety_seconds: float = 0.0,
+    max_read_idle_seconds: float | None = None,
     retry_delay_cap_seconds: float | None = None,
     retry_status_codes: set[int] | None = None,
 ) -> Any:
@@ -312,25 +357,60 @@ def request_json(
         or timeout_seconds <= 0
     ):
         raise SourceUnavailableError(source_api, "invalid timeout configuration")
+    if (
+        isinstance(deadline_safety_seconds, bool)
+        or not isinstance(deadline_safety_seconds, (int, float))
+        or not math.isfinite(deadline_safety_seconds)
+        or deadline_safety_seconds < 0
+    ):
+        raise SourceUnavailableError(source_api, "invalid timeout configuration")
+    if max_read_idle_seconds is not None and (
+        isinstance(max_read_idle_seconds, bool)
+        or not isinstance(max_read_idle_seconds, (int, float))
+        or not math.isfinite(max_read_idle_seconds)
+        or max_read_idle_seconds <= 0
+    ):
+        raise SourceUnavailableError(source_api, "invalid timeout configuration")
 
-    diagnostic = RequestDiagnostics()
     started_at = time.monotonic()
+    diagnostic = RequestDiagnostics(started_monotonic=started_at)
     with create_http_client() as client:
         effective_timeout = timeout_seconds
         if deadline_monotonic is not None:
             effective_timeout = min(
                 effective_timeout,
-                max(0.001, deadline_monotonic - time.monotonic()),
+                max(
+                    0.001,
+                    deadline_monotonic
+                    - time.monotonic()
+                    - deadline_safety_seconds,
+                ),
             )
-        client.timeout = httpx.Timeout(float(effective_timeout))
+        read_timeout = (
+            min(float(effective_timeout), float(max_read_idle_seconds))
+            if max_read_idle_seconds is not None
+            else float(effective_timeout)
+        )
+        client.timeout = httpx.Timeout(
+            connect=float(effective_timeout),
+            read=read_timeout,
+            write=float(effective_timeout),
+            pool=float(effective_timeout),
+        )
         client.headers.pop("user-agent", None)
         for attempt in range(max_attempts):
             try:
                 if deadline_monotonic is not None:
                     remaining = deadline_monotonic - time.monotonic()
-                    if remaining <= 0:
-                        raise SourceUnavailableError(source_api, "request deadline exceeded")
-                diagnostic.attempts += 1
+                    if remaining <= deadline_safety_seconds:
+                        raise SourceUnavailableError(
+                            source_api,
+                            "request deadline exceeded",
+                            diagnostic.status_codes[-1]
+                            if diagnostic.status_codes
+                            else None,
+                            retry_attempted=(attempt > 0),
+                        )
                 if deadline_monotonic is None:
                     source_request_limiter.wait()
                 else:
@@ -340,6 +420,26 @@ def request_json(
                         source_request_limiter.wait()
                 if before_request is not None:
                     before_request()
+                if deadline_monotonic is not None:
+                    remaining = deadline_monotonic - time.monotonic()
+                    if remaining <= deadline_safety_seconds:
+                        raise TimeoutError("request deadline exceeded")
+                    effective_timeout = min(
+                        float(timeout_seconds),
+                        remaining - deadline_safety_seconds,
+                    )
+                    read_timeout = (
+                        min(effective_timeout, float(max_read_idle_seconds))
+                        if max_read_idle_seconds is not None
+                        else effective_timeout
+                    )
+                    client.timeout = httpx.Timeout(
+                        connect=effective_timeout,
+                        read=read_timeout,
+                        write=effective_timeout,
+                        pool=effective_timeout,
+                    )
+                diagnostic.attempts += 1
                 retry_delay: float | None = None
                 with client.stream(
                     method,
@@ -354,8 +454,16 @@ def request_json(
                         source_api == "openalex"
                         and status in {401, 402, 403, 429}
                     ):
+                        detail = (
+                            _openalex_error_detail(response)
+                            if status == 429
+                            else "budget"
+                        )
                         raise SourceUnavailableError(
-                            source_api, "openalex_budget", status
+                            source_api,
+                            "openalex_budget",
+                            status,
+                            safe_detail=detail,
                         )
                     if status == 429 or 500 <= status <= 599:
                         if (
@@ -400,6 +508,16 @@ def request_json(
                                 pass
                         body = bytearray()
                         for chunk in response.iter_bytes():
+                            if (
+                                deadline_monotonic is not None
+                                and time.monotonic() >= deadline_monotonic
+                            ):
+                                raise SourceUnavailableError(
+                                    source_api,
+                                    "request deadline exceeded",
+                                    status,
+                                    retry_attempted=(attempt > 0),
+                                )
                             if len(body) + len(chunk) > MAX_RESPONSE_BYTES:
                                 raise SourceUnavailableError(
                                     source_api, "response exceeds 2 MB limit", status
@@ -421,6 +539,7 @@ def request_json(
                                 source_api,
                                 "request deadline exceeded",
                                 diagnostic.status_codes[-1] if diagnostic.status_codes else None,
+                                retry_attempted=True,
                             )
                     diagnostic.backoff_seconds += retry_delay
                     time.sleep(retry_delay)
@@ -429,8 +548,13 @@ def request_json(
                 raise SourceUnavailableError(
                     source_api,
                     "request deadline exceeded",
+                    diagnostic.status_codes[-1]
+                    if diagnostic.status_codes
+                    else None,
+                    retry_attempted=(attempt > 0),
                 ) from None
-            except SourceUnavailableError:
+            except SourceUnavailableError as error:
+                diagnostic.safe_error_detail = error.safe_detail
                 _record_request_diagnostic(diagnostic, started_at)
                 raise
             except httpx.RequestError as exc:

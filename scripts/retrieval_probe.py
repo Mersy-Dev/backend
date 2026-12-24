@@ -28,6 +28,10 @@ from app.services.sources.base import SourceRecord, normalize_api_doi
 _GOLD_PATH = Path(__file__).resolve().parents[1] / "evaluation" / "retrieval_gold.json"
 
 
+def _format_openalex_cost(cost: float | None) -> str:
+    return f"{cost:.6f}" if cost is not None else "cost unavailable"
+
+
 def _doi_key(value: Any) -> str | None:
     normalized = normalize_api_doi(value)
     return normalized.casefold() if normalized is not None else None
@@ -494,6 +498,9 @@ def _print_diagnostic(
         f"{sum(item.seconds for item in diagnostics.source_searches):.3f} "
         "(parallel calls overlap; see per-query timings above)"
     )
+    print(
+        f"  source_search_wall={diagnostics.source_search_seconds:.3f}"
+    )
     print(f"  enrichment={diagnostics.enrichment_seconds:.3f}")
     print(
         "  passages_embedded="
@@ -508,7 +515,10 @@ def _print_diagnostic(
         f"ranking_excluding_embedding={diagnostics.ranking_seconds:.3f}"
     )
     print(f"  total={diagnostics.total_seconds:.3f}")
-    print(f"  openalex_cost_usd={diagnostics.openalex_cost_usd:.6f}")
+    print(
+        "  openalex_cost_usd="
+        f"{_format_openalex_cost(diagnostics.openalex_cost_usd)}"
+    )
     print(
         "  source_query_counts="
         f"started={diagnostics.queries_started}; "
@@ -613,7 +623,8 @@ def _print_result(result: dict[str, Any], top: int) -> None:
         "Passages embedded="
         f"{result['passages_before_embedding']} before prefilter, "
         f"{result['passages_after_embedding']} after; "
-        f"OpenAlex cost USD={result['openalex_cost_usd']:.6f}"
+        "OpenAlex cost USD="
+        f"{_format_openalex_cost(result['openalex_cost_usd'])}"
     )
     print(
         "Semantic Scholar snippet works="

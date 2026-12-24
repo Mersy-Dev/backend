@@ -10,7 +10,8 @@ from slowapi.errors import RateLimitExceeded
 from slowapi.middleware import SlowAPIMiddleware
 
 from .config import settings
-from .db import Base, engine
+from . import models as _models
+from .db import assert_database_at_head, engine
 from .limiter import limiter
 from .routers import auth, verification
 from .services.claim_extraction import warm_up_model
@@ -19,7 +20,7 @@ from .ml.embedding_model import EmbeddingUnavailableError, warm_up_embedding_mod
 
 logger = logging.getLogger(__name__)
 
-Base.metadata.create_all(bind=engine)  # replace with Alembic migrations before deployment
+assert_database_at_head(engine)
 
 
 def _warm_embedding_in_background() -> None:

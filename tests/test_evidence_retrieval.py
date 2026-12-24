@@ -55,6 +55,17 @@ def _embed(texts):
     return np.ones((len(texts), 4), dtype=np.float32)
 
 
+def test_openalex_cost_diagnostics_distinguish_missing_from_observed_cost():
+    diagnostics = RetrievalDiagnostics()
+
+    assert diagnostics.openalex_cost_usd is None
+
+    diagnostics.record_openalex_cost(0.001)
+    diagnostics.record_openalex_cost(0.002)
+
+    assert diagnostics.openalex_cost_usd == pytest.approx(0.003)
+
+
 def test_openalex_semantic_query_is_not_deduplicated_with_natural_query():
     claim = "Artificial intelligence was first used in 1956."
     queries = replace(build_queries(claim), natural_query=claim)

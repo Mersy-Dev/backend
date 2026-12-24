@@ -9,16 +9,24 @@ import pytest
 _TEST_DATABASE_PATH = Path(tempfile.gettempdir()) / f"verifai-tests-{uuid.uuid4().hex}.db"
 os.environ["DATABASE_URL"] = f"sqlite:///{_TEST_DATABASE_PATH.as_posix()}"
 os.environ["EMBEDDING_WARMUP_ON_STARTUP"] = "false"
+os.environ["SEMANTIC_SCHOLAR_SNIPPETS_ENABLED"] = "false"
 
 from fastapi.testclient import TestClient
 
 from app.db import Base, engine
 from app.limiter import limiter
-from app.main import app
+from app import models as _models
 from app.services.retrieval_limits import (
     search_submission_quota,
     source_request_limiter,
 )
+from alembic import command
+from alembic.config import Config
+
+_ALEMBIC_CONFIG_PATH = Path(__file__).resolve().parents[1] / "alembic.ini"
+command.upgrade(Config(str(_ALEMBIC_CONFIG_PATH)), "head")
+
+from app.main import app
 
 
 _original_socket_connect = socket.socket.connect

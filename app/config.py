@@ -13,6 +13,7 @@ class Settings(BaseSettings):
     contact_email: str = ""
     source_cache_enabled: bool = True
     semantic_scholar_api_key: str = ""
+    semantic_scholar_snippets_enabled: bool = False
     openalex_api_key: str = ""
     openalex_semantic_enabled: bool = True
     embedding_model_path: str = ""
