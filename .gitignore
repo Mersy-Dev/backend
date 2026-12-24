@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.db
+.env
+*.bak*
+*.db
+.env.local
+node_modules/
+.next/
+history
+.history
+backend/history
+frontend/history
+backend/evaluation/data/
