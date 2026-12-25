@@ -36,13 +36,29 @@ selection, retraction and DOI flags, numbered links, citations without a list
 entry, bare DOI parsing, messy formatting, caps/order, lookup failure
 isolation, opt-in/quota/ownership, and reference/citation deletion cascades.
 
-### P6-09 Frontend: reference validation
-Per-reference card with field-by-field comparison (`screens/07-reference-verification.md`).
+### [x] P6-09 Frontend: reference validation
+An independent, default-off reference-check opt-in with an adjacent third-party
+privacy notice is implemented on `/verify`; `/profile` repeats the data-use,
+quota, logging, and deletion facts. Both opt-ins can be selected together and
+are represented by non-secret results-page hints.
+
+The results page loads and independently polls the references endpoint,
+continues to show claim/evidence state without waiting for reference checks,
+and gives reference step statuses from the backend without numeric progress.
+The References section shows API counts and source-order cards, including
+loading, retry, empty, and not-requested states. `ReferenceCard` provides
+plain-text citation display, text-labelled outcomes, field-by-field details,
+the required not-located disclaimer, safe DOI/HTTP(S) links, and textual
+warnings.
+
+See [`../screens/07-reference-verification.md`](../screens/07-reference-verification.md)
+for the implemented screen behavior and wording.
 
 ## Acceptance criteria
 - Each of the three outcomes is reachable in tests.
-- Field-level differences are shown to the student.
-- Runs in parallel with claim verification and does not block it.
+- [x] Field-level differences are shown to the student.
+- [x] Reference loading and polling run independently of claim/evidence display.
+- [x] Submitted and retrieved reference text is rendered as plain text.
 
 The constructed 24-entry probe is an informal diagnostic set, not an accuracy
 result. Its inputs and live outcomes are saved under

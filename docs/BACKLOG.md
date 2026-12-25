@@ -84,7 +84,7 @@ Legend: `[x]` done, `[ ]` not started, `[~]` in progress. Details of each task a
 - [x] P6-06 Match classification (backend)
 - [x] P6-07 References endpoint (backend)
 - [x] P6-08 Tests (backend)
-- [ ] P6-09 Frontend: reference validation screen
+- [x] P6-09 Frontend: reference validation screen
 - [ ] P6-10 URL liveness check: not started; needs SSRF-safe design (block private and loopback addresses, redirects, size and time limits)
 
 ## Phase 7: Reports and history (`phases/phase-07-reports-history.md`)

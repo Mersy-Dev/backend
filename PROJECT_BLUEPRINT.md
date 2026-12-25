@@ -38,11 +38,11 @@
 | Area | Status |
 | --- | --- |
 | Backend foundation (auth, sessions, security basics) | Done; startup requires the Alembic head, and backend tests migrate an isolated temporary database and verify schema parity and revision gating. |
-| Frontend (Next.js) | Phase 2, P3-09, P4-14 and P4-15 complete: Next.js 16 proxy, auth, opt-in privacy notice, live per-claim parallel retrieval progress, distinct-work topic-match evidence cards, manual Scholar link, history, profile, error/loading states; 92 frontend tests pass and TypeScript/lint pass |
+| Frontend (Next.js) | Phase 2, P3-09, P4-14/P4-15, and P6-09 complete: independent default-off evidence-search and reference-check opt-ins; matching privacy disclosures; claims, evidence, and references shown independently on results; field-by-field reference cards and safe links; history, profile, and error/loading states. The 121-test Vitest suite, TypeScript check, and lint pass. |
 | Database | SQLite is the final database; Alembic baseline and startup revision gate are implemented (SEC-03). Existing databases must be upgraded or backed up and stamped only after schema confirmation. Embeddings remain in memory. |
 | Claim extraction | P3-01 to P3-10 backend done: spaCy, claim model/schema, background processing, startup recovery, claims endpoint, extraction/results UI, tests, and in-text citation markers; Phase 8 quality assessment remains |
 | Evidence retrieval | Retrieval v1 frozen. P4-01 to P4-15 and P4-18 are implemented, including a three-second Semantic Scholar per-claim cap, shared request throttling, and nonblocking abandoned-work handling. Semantic Scholar snippets are disabled by default and live response-shape validation is parked; CORE within P4-19 and P4-16, P4-17, P4-20, P4-21, P4-22 and P4-23 remain deferred. Rank fusion stays OFF, DRAFT, not validated. Manual and passage-labelled probes are tuning observations only; formal Precision@5 evaluation remains in Phase 8 |
-| NLI, reference checking, reports | P5-01 NLI wrapper and offline model-evaluation harness implemented; D-16 is proposed only. P6-01 to P6-08 backend slices include local extraction, opt-in lookup, 0002 migration, references endpoint and DRAFT comparison fixes. The constructed probe is informal, not an accuracy result; P6-09 frontend, P5 verification and reports remain pending |
+| NLI, reference checking, reports | P5-01 NLI wrapper and offline model-evaluation harness implemented; D-16 is proposed only. P6-01 to P6-09 are implemented, including the reference endpoint, separate opt-in, independent result polling, and field-by-field reference cards. DRAFT comparison thresholds and the constructed probe are not accuracy results; P5 verification and reports remain pending. |
 | Document upload and malware scanning | Deferred until text pipeline works |
 | Evaluation and security testing | Not started |
 
@@ -501,7 +501,7 @@ Tick items as they are completed.
 - [x] Integrate source credibility scoring into evidence ranking
 - [ ] NLI service and `verification_results` table
 - [ ] Aggregation and abstention logic
-- [ ] Reference checker and `academic_references` table
+- [x] Reference checker and `academic_references` table (P6-01 to P6-08)
 - [ ] Report generation
 - [ ] Profile update and change-password endpoints
 - [x] Alembic baseline, explicit migrations, and startup revision check (SEC-03)
@@ -519,7 +519,7 @@ Tick items as they are completed.
 - [ ] Processing / status screen
 - [ ] Claim results screen
 - [ ] Evidence examination view
-- [ ] Reference validation screen
+- [x] Reference validation screen (P6-09)
 - [ ] Report view with download or print
 - [ ] History with search and filter
 - [ ] Profile and settings, including account deletion
