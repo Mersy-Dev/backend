@@ -50,6 +50,9 @@ loading, retry, empty, and not-requested states. `ReferenceCard` provides
 plain-text citation display, text-labelled outcomes, field-by-field details,
 the required not-located disclaimer, safe DOI/HTTP(S) links, and textual
 warnings.
+When the references response is empty, the results page uses claim-level
+`claim_citations` markers to distinguish citations without a reference-list
+entry from text with no reference list.
 
 See [`../screens/07-reference-verification.md`](../screens/07-reference-verification.md)
 for the implemented screen behavior and wording.

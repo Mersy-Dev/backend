@@ -22,6 +22,11 @@
 - The heading is **References found in your text**. The summary uses the API
   counts for matched, partly matched, not located, and not checked.
 - Empty, not-requested, loading, and retryable request-error states are shown.
+- If the API returns no reference-list entries, the page uses the claim-level
+  `claim_citations` values to count available in-text citation markers. It says
+  “N in-text citations were found, but no reference list was found, so they
+  could not be checked.” when any are present; otherwise it says “No reference
+  list was found in your text.”
 - Reference retrieval is polled independently from claim and evidence work
   every two seconds. It stops when checking is done or failed, when local
   extraction is finished and checking was not requested, or at the existing

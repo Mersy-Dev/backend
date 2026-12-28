@@ -88,6 +88,12 @@ Both clients sanitize API text, ignore malformed records individually, and use o
 - [ ] P4-21 Deferred retrieval follow-up (deferred backlog).
 - [ ] P4-22 Deferred retrieval follow-up (deferred backlog).
 - [ ] P4-23 Rank-fusion or cross-encoder validation follow-up (deferred backlog).
+- [ ] P4-24 Let the student choose which claims to search (backend change).
+
+### P4-25 Results-page usability
+- [x] Keep each claim's evidence in its owning card; add summary filters,
+  ten-claim pagination, request-backed loading states, and an accurate
+  single-notice explanation of the search limit.
 
 Backend retrieval remains disabled by default and is enabled only with `search_external_sources: true` on an individual submission. The frontend exposes the option with the disclosure, including DOI-based abstract lookups. The tiny manual probe is for tuning only; formal known-claim retrieval metrics remain Phase 8 evaluation work.
 

@@ -38,10 +38,10 @@
 | Area | Status |
 | --- | --- |
 | Backend foundation (auth, sessions, security basics) | Done; startup requires the Alembic head, and backend tests migrate an isolated temporary database and verify schema parity and revision gating. |
-| Frontend (Next.js) | Phase 2, P3-09, P4-14/P4-15, and P6-09 complete: independent default-off evidence-search and reference-check opt-ins; matching privacy disclosures; claims, evidence, and references shown independently on results; field-by-field reference cards and safe links; history, profile, and error/loading states. The 121-test Vitest suite, TypeScript check, and lint pass. |
+| Frontend (Next.js) | Phase 2, P3-09, P4-14/P4-15/P4-25, and P6-09 complete: independent default-off evidence-search and reference-check opt-ins; matching privacy disclosures; claim-owned evidence, results filters and pagination, real progress/loading states, and claim-citation-aware reference empty state; field-by-field reference cards and safe links; history and profile flows. The 133-test Vitest suite, strict TypeScript check, and lint pass. |
 | Database | SQLite is the final database; Alembic baseline and startup revision gate are implemented (SEC-03). Existing databases must be upgraded or backed up and stamped only after schema confirmation. Embeddings remain in memory. |
-| Claim extraction | P3-01 to P3-10 backend done: spaCy, claim model/schema, background processing, startup recovery, claims endpoint, extraction/results UI, tests, and in-text citation markers; Phase 8 quality assessment remains |
-| Evidence retrieval | Retrieval v1 frozen. P4-01 to P4-15 and P4-18 are implemented, including a three-second Semantic Scholar per-claim cap, shared request throttling, and nonblocking abandoned-work handling. Semantic Scholar snippets are disabled by default and live response-shape validation is parked; CORE within P4-19 and P4-16, P4-17, P4-20, P4-21, P4-22 and P4-23 remain deferred. Rank fusion stays OFF, DRAFT, not validated. Manual and passage-labelled probes are tuning observations only; formal Precision@5 evaluation remains in Phase 8 |
+| Claim extraction | P3-01 to P3-10 backend done: spaCy, claim model/schema, background processing, startup recovery, claims endpoint, extraction/results UI, tests, and in-text citation markers; P3-11 title-line handling remains not started; Phase 8 quality assessment remains |
+| Evidence retrieval | Retrieval v1 frozen. P4-01 to P4-15, P4-18 and P4-25 are implemented, including a three-second Semantic Scholar per-claim cap, shared request throttling, nonblocking abandoned-work handling, and claim-owned results cards. Semantic Scholar snippets are disabled by default and live response-shape validation is parked; CORE within P4-19 and P4-16, P4-17, P4-20, P4-21, P4-22, P4-23 and P4-24 remain deferred. Rank fusion stays OFF, DRAFT, not validated. Manual and passage-labelled probes are tuning observations only; formal Precision@5 evaluation remains in Phase 8 |
 | NLI, reference checking, reports | P5-01 NLI wrapper and offline model-evaluation harness implemented; D-16 is proposed only. P6-01 to P6-09 are implemented, including the reference endpoint, separate opt-in, independent result polling, and field-by-field reference cards. DRAFT comparison thresholds and the constructed probe are not accuracy results; P5 verification and reports remain pending. |
 | Document upload and malware scanning | Deferred until text pipeline works |
 | Evaluation and security testing | Not started |
@@ -472,6 +472,7 @@ Tick items as they are completed.
 - [x] Phase 3 tests; quality assessment follows in Phase 8
 - [x] Frontend claim extraction progress and results screen (P3-09)
 - [x] Capture in-text citation markers per claim (P3-10 backend)
+- [ ] P3-11 detect and drop a pasted title line before sentence splitting
 - [x] `EvidenceSource` model/schema and Crossref/OpenAlex clients (P4-01 to P4-03)
 - [x] Evidence metadata columns, empty-table dev reset utility, and claim retrieval statuses (P4-13 backend)
 - [x] Claim query builder (P4-06)
@@ -484,6 +485,7 @@ Tick items as they are completed.
 - [x] Draft passage ranking and duplicate merging (P4-10; evaluate weights in Phase 8)
 - [x] Opt-in retrieval orchestration, persistence, safe per-claim failures, resource limits and evidence endpoint (P4-13 backend; mocked tests)
 - [x] Retrieval progress UI, evidence cards and student privacy notice (P4-14/P4-15)
+- [x] Claim-owned evidence, results summary filters, pagination, and honest loading states (P4-25)
 - [x] Retrieval probe baseline and after-tuning output saved; formal known-claim Precision@5 evaluation remains in Phase 8
 - [x] OpenAlex/Crossref work-type normalization, keyword-plus-natural OpenAlex search, and bounded DOI abstract enrichment (mocked transport tests)
 - [x] OpenAlex semantic query, private API-key handling, cost reporting and graceful budget exhaustion (P4 semantic follow-up)
@@ -491,6 +493,7 @@ Tick items as they are completed.
 - [x] Passage embedding prefilter, 128-token model cap, background warm-up, and per-stage timing/cost probe (P4-18)
 - [ ] P4-23 rank-fusion or cross-encoder validation (deferred backlog)
 - [ ] P4-16 neutral counter-evidence query (deferred)
+- [ ] P4-24 student-selected claims to search (backend change)
 - [ ] P4-17 optional cross-encoder re-ranker (deferred)
 - [ ] P4-19 full-text sources: Semantic Scholar snippet search disabled by default and parked pending live-shape validation; CORE deferred
 - [ ] P4-20 cited-paper resolution (deferred)

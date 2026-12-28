@@ -63,6 +63,12 @@ The results page stops polling at `completed`/`failed` or after two minutes, kee
 - [x] Add a new `claim_citations` table with `id`, `claim_id` (cascade FK to `claims`), `raw_marker`, `authors`, and `year`; expose citations on the claims endpoint.
 - [x] Use the captured citations in Phase 6 for reference checking. Phase 4 cited-paper resolution remains P4-20.
 
+### P3-11 Drop a pasted title before claim extraction (not started)
+- Detect and drop a standalone pasted title before sentence splitting when the
+  title has been merged into the first extracted claim.
+- Regression example: `Concept of Information Retrieval Information Retrieval
+  (IR) is described...`.
+
 ## Acceptance criteria
 - The Dartmouth example yields three checkworthy claims using rules alone: the 1956 field claim, Turing organising the conference, and Turing introducing the term Artificial Intelligence.
 - The blueprint's fourth Dartmouth claim ("The Dartmouth Conference took place in 1956") requires deeper semantic decomposition and is recorded as a future improvement under optional LLM-assisted extraction, DECISIONS Q-05.

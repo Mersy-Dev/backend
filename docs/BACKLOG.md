@@ -36,6 +36,7 @@ Legend: `[x]` done, `[ ]` not started, `[~]` in progress. Details of each task a
 - [x] P3-08 Tests and extraction quality check (quality assessment in Phase 8)
 - [x] P3-09 Frontend: processing and claim list screen
 - [x] P3-10 Capture in-text citation markers per claim (backend done)
+- [ ] P3-11 Claim extraction merges a pasted title into the first claim (example: 'Concept of Information Retrieval Information Retrieval (IR) is described...'): detect and drop a title line before sentence splitting
 
 ## Phase 4: Evidence retrieval (`phases/phase-04-evidence-retrieval.md`)
 - [x] P4-01 `EvidenceSource` model
@@ -62,6 +63,8 @@ Legend: `[x]` done, `[ ]` not started, `[~]` in progress. Details of each task a
 - [ ] P4-21 Deferred retrieval follow-up (deferred backlog)
 - [ ] P4-22 Deferred retrieval follow-up (deferred backlog)
 - [ ] P4-23 Rank-fusion or cross-encoder validation follow-up (deferred backlog)
+- [ ] P4-24 Let the student choose which claims to search (backend change)
+- [x] P4-25 Results page: claim-owned evidence, summary filters, pagination, and honest loading states
 
 ## Phase 5: NLI verification (`phases/phase-05-nli-verification.md`)
 - [x] P5-01 NLI model wrapper
