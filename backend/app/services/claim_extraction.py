@@ -81,6 +81,21 @@ _INJECTION_PATTERNS = (
         ),
     ),
 )
+_CITATION_MARKER = re.compile(
+    r"\[\s*(?:\d{1,4}(?:\s*[,;]\s*\d{1,4})*|[^\]\r\n]{1,120}"
+    r"(?:18|19|20|21)\d{2}[^\]\r\n]*)\s*\]"
+    r"|\([A-Z][^()\r\n]{0,120}(?:,\s*|\s+)"
+    r"(?:n\.?\s*d\.?|(?:18|19|20|21)\d{2})\)"
+    r"|\b[A-Z][A-Za-z'’-]{1,30}(?:\s+et\s+al\.?)?"
+    r"\s*\(\s*(?:18|19|20|21)\d{2}\s*\)"
+)
+_REFERENCE_HEADING = re.compile(
+    r"^(?:references?|bibliography|works\s+cited|reference\s+list|sources)$",
+    re.IGNORECASE,
+)
+_LIST_ITEM = re.compile(
+    r"^(?:[-*+•‣▪–—]\s+|\[\d{1,4}\]\s+|\d{1,4}[.)]\s+)"
+)
 
 
 @dataclass(frozen=True)
@@ -267,6 +282,53 @@ def _has_checkworthy_signal(sentence: Span) -> bool:
     )
 
 
+def _standalone_heading_lines(text: str) -> list[tuple[int, str]]:
+    lines: list[tuple[int, str]] = []
+    offset = 0
+    for raw_line in text.splitlines(keepends=True):
+        line = raw_line.rstrip("\r\n")
+        lines.append((offset, line))
+        offset += len(raw_line)
+
+    nonempty = [
+        index for index, (_, line) in enumerate(lines) if line.strip()
+    ]
+    if len(nonempty) < 2:
+        return []
+
+    leading_index = nonempty[0]
+    headings: list[tuple[int, str]] = []
+    for nonempty_position, index in enumerate(nonempty):
+        _, line = lines[index]
+        stripped = line.strip()
+        if not stripped or len(stripped) > 120 or len(stripped.split()) > 15:
+            continue
+        if stripped.endswith((".", "!", "?", ":", ";")):
+            continue
+        if _CITATION_MARKER.search(stripped):
+            continue
+        if _REFERENCE_HEADING.fullmatch(stripped.lstrip("#").strip()):
+            continue
+        if _LIST_ITEM.match(stripped):
+            continue
+        if nonempty_position + 1 >= len(nonempty):
+            continue
+        next_line = lines[nonempty[nonempty_position + 1]][1].strip()
+        if len(next_line) <= len(stripped):
+            continue
+        if index == leading_index:
+            line_end = lines[index][0] + len(line)
+            if line_end >= len(text) or text[line_end] not in "\r\n":
+                continue
+        else:
+            previous_line = lines[nonempty[nonempty_position - 1]][1].strip()
+            if len(previous_line) <= len(stripped):
+                continue
+        headings.append((lines[index][0] + len(line) - len(line.lstrip()), stripped))
+
+    return headings
+
+
 def extract_claims(text: str) -> list[ExtractedClaim]:
     """Extract declarative claims with spaCy; submission text remains untrusted data."""
     if not text:
@@ -277,13 +339,37 @@ def extract_claims(text: str) -> list[ExtractedClaim]:
     if not safe_text:
         return []
 
-    doc: Doc = _load_nlp()(safe_text)
+    headings = _standalone_heading_lines(safe_text)
+    extraction_text = list(safe_text)
+    for start, heading in headings:
+        extraction_text[start : start + len(heading)] = " " * len(heading)
+    doc: Doc = _load_nlp()("".join(extraction_text))
     claims: list[ExtractedClaim] = []
     previous_sentence: str | None = None
 
-    for sentence in doc.sents:
+    events: list[tuple[int, Span | None, str | None]] = [
+        (sentence.start_char, sentence, None) for sentence in doc.sents
+    ]
+    events.extend((start, None, heading) for start, heading in headings)
+
+    for _, sentence, heading in sorted(
+        events, key=lambda event: (event[0], event[2] is None)
+    ):
         if len(claims) >= _MAX_CLAIMS:
             break
+        if heading is not None:
+            claims.append(
+                ExtractedClaim(
+                    claim_text=heading,
+                    source_sentence=heading,
+                    context_sentence=previous_sentence,
+                    position=len(claims),
+                    is_checkworthy=False,
+                    skip_reason="title or heading",
+                )
+            )
+            continue
+        assert sentence is not None
         source_sentence = sentence.text.strip()
         if not source_sentence:
             continue

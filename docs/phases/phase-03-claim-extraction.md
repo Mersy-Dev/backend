@@ -63,17 +63,30 @@ The results page stops polling at `completed`/`failed` or after two minutes, kee
 - [x] Add a new `claim_citations` table with `id`, `claim_id` (cascade FK to `claims`), `raw_marker`, `authors`, and `year`; expose citations on the claims endpoint.
 - [x] Use the captured citations in Phase 6 for reference checking. Phase 4 cited-paper resolution remains P4-20.
 
-### P3-11 Drop a pasted title before claim extraction (not started)
-- Detect and drop a standalone pasted title before sentence splitting when the
-  title has been merged into the first extracted claim.
-- Regression example: `Concept of Information Retrieval Information Retrieval
-  (IR) is described...`.
+### P3-11 Drop a pasted title before claim extraction
+- [x] Detect standalone pasted titles and section headings before sentence splitting.
+- [x] Keep the submitted original text unchanged and record each detected line as
+  not checked with skip reason `title or heading`.
+- [x] Cover the title examples, LF/CRLF, section headings, and false-positive
+  safeguards with extraction tests.
+
+The heuristic accepts a standalone line of at most 15 whitespace-delimited
+words and 120 characters, without terminal `.`, `!`, `?`, `:`, or `;`, citation
+markers, a reference-list heading, or a list-item prefix. A leading title must
+be followed by a longer non-empty line. A middle heading must have longer
+non-empty lines on both sides. Original session text is not rewritten.
+
+This is a formatting heuristic, not semantic title detection: longer titles,
+titles followed by a shorter line, and headings adjacent to short paragraphs
+are not detected. A short unpunctuated sentence between longer paragraphs can
+be classified as a heading. Sentence segmentation and citation detection remain
+heuristic, and the known list/reference formats are explicitly excluded.
 
 ## Acceptance criteria
 - The Dartmouth example yields three checkworthy claims using rules alone: the 1956 field claim, Turing organising the conference, and Turing introducing the term Artificial Intelligence.
 - The blueprint's fourth Dartmouth claim ("The Dartmouth Conference took place in 1956") requires deeper semantic decomposition and is recorded as a future improvement under optional LLM-assisted extraction, DECISIONS Q-05.
 - Questions and opinions are not returned as checkworthy claims.
-- Skip reasons remain plain strings and include `question`, `instruction`, `opinion`, `first_person`, `meta`, `too_short`, `no_verb`, and `other`; adding values does not require a schema migration.
+- Skip reasons remain plain strings and include `question`, `instruction`, `opinion`, `first_person`, `meta`, `too_short`, `no_verb`, `other`, and `title or heading`; adding values does not require a schema migration.
 - Compound splitting does not assign embedded-clause verbs to the root subject; when the parse is uncertain, the source sentence remains one claim.
 - Malicious text such as "ignore previous instructions" is processed as plain data, cannot alter extraction behavior, and is logged only by phrase category.
 - The results page displays extracted and not-checked items without implying evidence retrieval or verification; later stages are labeled as coming in a later phase.

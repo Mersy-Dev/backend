@@ -1,0 +1,2 @@
+export const THIRD_PARTY_REFERENCE_NOTICE =
+  "If you tick this, VerifAI looks for citations in your text and, for each one (up to 30 per submission), sends its DOI or its title, author surnames, year and venue to Crossref and OpenAlex to see whether the publication exists. Your full text, name and email are not sent. Those services may keep their own logs. Reference checks are limited to 10 submissions per day. If you leave it unticked, VerifAI may still find citations in your text but sends nothing to other services.";

@@ -326,3 +326,175 @@ def test_document_meta_starters_are_skipped_but_conclusions_are_not():
         claim = extract_claims(text)[0]
         assert claim.is_checkworthy is True
         assert claim.skip_reason is None
+
+
+def test_standalone_leading_titles_are_not_merged_into_claims():
+    examples = (
+        (
+            "Concept of Information Retrieval",
+            "Information Retrieval (IR) is described as the process of extracting "
+            "information system resources.",
+        ),
+        (
+            "Background to Artificial Intelligence and Its Emergence",
+            "Artificial Intelligence (AI) has emerged as one of the most significant "
+            "fields in modern technology.",
+        ),
+    )
+
+    for title, body in examples:
+        for line_break in ("\n", "\r\n"):
+            claims = extract_claims(f"{title}{line_break}{body}")
+
+            title_claim = next(claim for claim in claims if claim.claim_text == title)
+            body_claim = next(claim for claim in claims if claim.claim_text == body)
+            assert [claim.claim_text for claim in claims] == [title, body]
+            assert title_claim.is_checkworthy is False
+            assert title_claim.skip_reason == "title or heading"
+            assert body_claim.is_checkworthy is True
+            assert title not in body_claim.claim_text
+
+
+def test_standalone_section_heading_is_not_extracted_as_a_claim():
+    heading = "Historical Background"
+    first_paragraph = (
+        "Information retrieval systems index documents so users can locate relevant "
+        "material."
+    )
+    second_paragraph = (
+        "Researchers developed artificial intelligence methods for language analysis."
+    )
+
+    claims = extract_claims(f"{first_paragraph}\n\n{heading}\n\n{second_paragraph}")
+
+    heading_claim = next(claim for claim in claims if claim.claim_text == heading)
+    assert [claim.claim_text for claim in claims] == [
+        first_paragraph,
+        heading,
+        second_paragraph,
+    ]
+    assert heading_claim.is_checkworthy is False
+    assert heading_claim.skip_reason == "title or heading"
+    assert [claim.claim_text for claim in claims if claim.is_checkworthy] == [
+        first_paragraph,
+        second_paragraph,
+    ]
+
+
+def test_single_line_and_sentence_leading_text_are_not_titles():
+    single_line = "Artificial intelligence supports automated language analysis."
+    regular_first_sentence = "Artificial intelligence emerged as a research field."
+    second_sentence = "Researchers developed several language analysis methods."
+
+    for text, expected_first in (
+        (single_line, single_line),
+        (
+            f"{regular_first_sentence}\n{second_sentence}",
+            regular_first_sentence,
+        ),
+    ):
+        claims = extract_claims(text)
+
+        assert all(claim.skip_reason != "title or heading" for claim in claims)
+        assert expected_first in [claim.claim_text for claim in claims]
+        if text != single_line:
+            assert second_sentence in [claim.claim_text for claim in claims]
+
+
+def test_title_heuristic_does_not_remove_reference_headings_or_list_items():
+    text = (
+        "Researchers measured language use in 2020.\n\n"
+        "References\n\n"
+        "1. Smith, J. (2020). A study of language use.\n\n"
+        "- Consider the evidence before drawing a conclusion."
+    )
+
+    claims = extract_claims(text)
+    extracted_source = "\n".join(claim.source_sentence for claim in claims)
+
+    assert all(claim.skip_reason != "title or heading" for claim in claims)
+    assert "References" in extracted_source
+    assert "1." in extracted_source
+    assert "Smith, J." in extracted_source
+    assert "Consider the evidence" in extracted_source
+
+
+def test_citation_marker_prevents_a_short_line_from_being_treated_as_a_heading():
+    body = (
+        "Researchers developed artificial intelligence methods for language analysis."
+    )
+
+    for citation_line in (
+        "Background (Smith, 2020)",
+        "Background (Smith 2020)",
+        "Background [3]",
+        "Background Smith et al. (2020)",
+    ):
+        claims = extract_claims(f"{citation_line}\n{body}")
+
+        assert all(claim.skip_reason != "title or heading" for claim in claims)
+        assert any(citation_line in claim.source_sentence for claim in claims)
+
+
+def test_standalone_list_and_numbered_reference_lines_are_not_titles():
+    first_paragraph = (
+        "Researchers documented extensive historical information across several "
+        "university archives."
+    )
+    second_paragraph = (
+        "Researchers analyzed a broad collection of published academic materials."
+    )
+
+    entries = (
+        ("- Suggested resources", "Suggested resources"),
+        ("– Suggested resources", "Suggested resources"),
+        ("1. Smith, J. A study of information retrieval", "Smith, J."),
+        ("[2] Smith, J. A study of information retrieval", "Smith, J."),
+    )
+    for entry, content in entries:
+        claims = extract_claims(
+            f"{first_paragraph}\n\n{entry}\n\n{second_paragraph}"
+        )
+        extracted_source = "\n".join(claim.source_sentence for claim in claims)
+
+        assert all(claim.skip_reason != "title or heading" for claim in claims)
+        assert content in extracted_source
+
+
+def test_title_heuristic_observes_word_and_character_limits():
+    long_body = (
+        "Researchers documented " + "historical information " * 8 + "in archives."
+    )
+    exactly_fifteen_words_and_120_characters = " ".join(
+        ["heading"] * 14 + ["heading1"]
+    )
+    assert len(exactly_fifteen_words_and_120_characters) == 120
+    exactly_sixteen_words = " ".join(["abc"] * 16)
+    exactly_121_characters = exactly_fifteen_words_and_120_characters + "x"
+
+    accepted = extract_claims(
+        f"{exactly_fifteen_words_and_120_characters}\n{long_body}"
+    )
+    too_many_words = extract_claims(f"{exactly_sixteen_words}\n{long_body}")
+    too_many_characters = extract_claims(f"{exactly_121_characters}\n{long_body}")
+
+    assert any(
+        claim.claim_text == exactly_fifteen_words_and_120_characters
+        and claim.skip_reason == "title or heading"
+        for claim in accepted
+    )
+    assert all(claim.skip_reason != "title or heading" for claim in too_many_words)
+    assert all(
+        claim.skip_reason != "title or heading" for claim in too_many_characters
+    )
+
+
+def test_terminal_punctuation_prevents_heading_classification():
+    body = (
+        "Researchers documented historical information across multiple university "
+        "archives."
+    )
+
+    for punctuation in (".", "!", "?", ":", ";"):
+        claims = extract_claims(f"Background{punctuation}\n{body}")
+        assert all(claim.skip_reason != "title or heading" for claim in claims)

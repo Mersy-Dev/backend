@@ -36,7 +36,7 @@ Legend: `[x]` done, `[ ]` not started, `[~]` in progress. Details of each task a
 - [x] P3-08 Tests and extraction quality check (quality assessment in Phase 8)
 - [x] P3-09 Frontend: processing and claim list screen
 - [x] P3-10 Capture in-text citation markers per claim (backend done)
-- [ ] P3-11 Claim extraction merges a pasted title into the first claim (example: 'Concept of Information Retrieval Information Retrieval (IR) is described...'): detect and drop a title line before sentence splitting
+- [x] P3-11 Claim extraction merges a pasted title into the first claim (example: 'Concept of Information Retrieval Information Retrieval (IR) is described...'): detect and drop a title line before sentence splitting
 
 ## Phase 4: Evidence retrieval (`phases/phase-04-evidence-retrieval.md`)
 - [x] P4-01 `EvidenceSource` model

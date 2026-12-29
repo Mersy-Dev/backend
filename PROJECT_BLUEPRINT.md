@@ -40,7 +40,7 @@
 | Backend foundation (auth, sessions, security basics) | Done; startup requires the Alembic head, and backend tests migrate an isolated temporary database and verify schema parity and revision gating. |
 | Frontend (Next.js) | Phase 2, P3-09, P4-14/P4-15/P4-25, and P6-09 complete: independent default-off evidence-search and reference-check opt-ins; matching privacy disclosures; claim-owned evidence, results filters and pagination, real progress/loading states, and claim-citation-aware reference empty state; field-by-field reference cards and safe links; history and profile flows. The 133-test Vitest suite, strict TypeScript check, and lint pass. |
 | Database | SQLite is the final database; Alembic baseline and startup revision gate are implemented (SEC-03). Existing databases must be upgraded or backed up and stamped only after schema confirmation. Embeddings remain in memory. |
-| Claim extraction | P3-01 to P3-10 backend done: spaCy, claim model/schema, background processing, startup recovery, claims endpoint, extraction/results UI, tests, and in-text citation markers; P3-11 title-line handling remains not started; Phase 8 quality assessment remains |
+| Claim extraction | P3-01 to P3-11 backend done: spaCy, claim model/schema, background processing, startup recovery, claims endpoint, extraction/results UI, tests, in-text citation markers, and bounded standalone title/heading handling; Phase 8 quality assessment remains |
 | Evidence retrieval | Retrieval v1 frozen. P4-01 to P4-15, P4-18 and P4-25 are implemented, including a three-second Semantic Scholar per-claim cap, shared request throttling, nonblocking abandoned-work handling, and claim-owned results cards. Semantic Scholar snippets are disabled by default and live response-shape validation is parked; CORE within P4-19 and P4-16, P4-17, P4-20, P4-21, P4-22, P4-23 and P4-24 remain deferred. Rank fusion stays OFF, DRAFT, not validated. Manual and passage-labelled probes are tuning observations only; formal Precision@5 evaluation remains in Phase 8 |
 | NLI, reference checking, reports | P5-01 NLI wrapper and offline model-evaluation harness implemented; D-16 is proposed only. P6-01 to P6-09 are implemented, including the reference endpoint, separate opt-in, independent result polling, and field-by-field reference cards. DRAFT comparison thresholds and the constructed probe are not accuracy results; P5 verification and reports remain pending. |
 | Document upload and malware scanning | Deferred until text pipeline works |
@@ -282,7 +282,7 @@ The explicit `0001_baseline` revision creates the complete current model schema,
 | --- | --- | --- |
 | `users` | Done | id, email, full_name, password_hash, role, created_at |
 | `verification_sessions` | Done | id, user_id, title, subject, original_text, status, created_at |
-| `claims` | Done (Phase 3-4) | id (UUID string), session_id (non-null indexed FK to verification_sessions, ON DELETE CASCADE), claim_text (text), source_sentence (text), context_sentence (nullable text), position (integer), is_checkworthy (boolean), skip_reason (nullable string: question / instruction / opinion / first_person / meta / too_short / no_verb / other), status (plain string; default `extracted`; `extracted` / `retrieving` / `retrieved` / `no_evidence` / `failed`), created_at (timezone-aware UTC) |
+| `claims` | Done (Phase 3-4) | id (UUID string), session_id (non-null indexed FK to verification_sessions, ON DELETE CASCADE), claim_text (text), source_sentence (text), context_sentence (nullable text), position (integer), is_checkworthy (boolean), skip_reason (nullable string: question / instruction / opinion / first_person / meta / too_short / no_verb / other / title or heading), status (plain string; default `extracted`; `extracted` / `retrieving` / `retrieved` / `no_evidence` / `failed`), created_at (timezone-aware UTC) |
 | `claim_citations` | P3-10 backend done | id, claim_id (FK to claims, ON DELETE CASCADE), raw_marker, authors, year |
 | `evidence_sources` | Done (P4-01/13) | id (UUID string), claim_id (non-null indexed FK to claims, ON DELETE CASCADE), source_api (crossref / openalex / semantic_scholar / europe_pmc), external_id, title, authors (JSON list), institution, venue, year, doi, url, passage_text, passage_origin, passage_section_name, combined relevance_score, embedding_score, lexical_score, credibility score/reason, work_type, cited_by_count, is_retracted, also_found_in (JSON list), flags (JSON list), title_only, matches_cited_hint, rank, retrieved_at |
 | `verification_results` | Phase 5 | id, claim_id, label (supported / contradicted / insufficient), nli_scores, explanation, calibrated_confidence, model_name, model_version, created_at |
@@ -472,7 +472,7 @@ Tick items as they are completed.
 - [x] Phase 3 tests; quality assessment follows in Phase 8
 - [x] Frontend claim extraction progress and results screen (P3-09)
 - [x] Capture in-text citation markers per claim (P3-10 backend)
-- [ ] P3-11 detect and drop a pasted title line before sentence splitting
+- [x] P3-11 detect and drop a pasted title line before sentence splitting
 - [x] `EvidenceSource` model/schema and Crossref/OpenAlex clients (P4-01 to P4-03)
 - [x] Evidence metadata columns, empty-table dev reset utility, and claim retrieval statuses (P4-13 backend)
 - [x] Claim query builder (P4-06)

@@ -7,7 +7,7 @@
 - A **Results summary** shows counts from the claims, retrieval, evidence, and not-checked data. Filter buttons cover all claims, claims with sources, claims with no sources, and claims not searched; empty filters are disabled.
 - A **Claims to check** list shows ten claims per page with previous/next controls, the current page, and the displayed claim range. Search-limit disclosure appears once, not on every capped claim.
 - Each claim is a collapsed card with a text status and a claim-specific expand control. Expanding shows the claim, source sentence, optional context, and the manual Google Scholar link. Evidence is grouped in that same card and visibly tied to the claim.
-- Each not-checked sentence shows a plain-language reason: question, instruction, opinion, too short, no verb, or other.
+- Each not-checked sentence shows a plain-language reason: question, instruction, opinion, too short, no verb, or other. A detected title or heading is recorded with that reason; the current UI displays its generic “Not a checkable claim” fallback.
 - Loading placeholders are shown only while claims or evidence requests are actually pending; they respect reduced-motion settings.
 - No claim-outcome wording appears on this screen.
 
